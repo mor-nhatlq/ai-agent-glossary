@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<!-- saved from url=(0100)https://gist.githack.com/mor-nhatlq/2fc2362761dbc3ba1a5f2cc995d959cf/raw/ai-agent-workflow-demo.html -->
+<html lang="vi"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Driven Software Development Lifecycle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com/">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link href="./AI-Driven Software Development Lifecycle_files/css2" rel="stylesheet">
+    <script src="./AI-Driven Software Development Lifecycle_files/mermaid.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0A0E1A;
+            --bg-card: #0F1629;
+            --bg-elevated: #151D33;
+            --border: rgba(56, 189, 248, 0.12);
+            --border-hover: rgba(56, 189, 248, 0.3);
+            --text-primary: #E2E8F0;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --accent-blue: #38BDF8;
+            --accent-cyan: #22D3EE;
+            --accent-green: #34D399;
+            --accent-purple: #A78BFA;
+            --accent-amber: #FBBF24;
+            --accent-red: #F87171;
+            --accent-teal: #2DD4BF;
+            --glow-blue: rgba(56, 189, 248, 0.15);
+            --glow-cyan: rgba(34, 211, 238, 0.1);
+            --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+            --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 48px 24px;
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Subtle grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Top glow accent */
+        body::after {
+            content: '';
+            position: fixed;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 400px;
+            background: radial-gradient(ellipse, rgba(56, 189, 248, 0.08), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .header-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--accent-cyan);
+            background: rgba(34, 211, 238, 0.08);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            border-radius: 20px;
+            padding: 6px 16px;
+            margin-bottom: 20px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .header-tag .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        h1 {
+            font-family: var(--font-mono);
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        h1 .highlight {
+            color: var(--accent-blue);
+            text-shadow: 0 0 30px var(--glow-blue);
+        }
+
+        .subtitle {
+            font-family: var(--font-sans);
+            font-size: 1.05rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 600px;
+        }
+
+        /* Diagram container */
+        .diagram-container {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px 32px 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .diagram-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+            opacity: 0.5;
+        }
+
+        /* Terminal title bar */
+        .terminal-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 28px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .terminal-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .terminal-dot.red { background: #FF5F57; }
+        .terminal-dot.yellow { background: #FEBC2E; }
+        .terminal-dot.green { background: #28C840; }
+
+        .terminal-title {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-left: 12px;
+            letter-spacing: 0.03em;
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+
+        .mermaid svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 28px;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.01em;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+        .dot-blue { background: var(--accent-blue); box-shadow: 0 0 6px rgba(56, 189, 248, 0.4); }
+        .dot-purple { background: var(--accent-purple); box-shadow: 0 0 6px rgba(167, 139, 250, 0.4); }
+        .dot-green { background: var(--accent-green); box-shadow: 0 0 6px rgba(52, 211, 153, 0.4); }
+        .dot-amber { background: var(--accent-amber); box-shadow: 0 0 6px rgba(251, 191, 36, 0.4); }
+        .dot-red { background: var(--accent-red); box-shadow: 0 0 6px rgba(248, 113, 113, 0.4); }
+        .dot-teal { background: var(--accent-teal); box-shadow: 0 0 6px rgba(45, 212, 191, 0.4); }
+
+        /* Detail cards */
+        .details {
+            width: 100%;
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .details { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .details { grid-template-columns: 1fr; }
+            h1 { font-size: 1.6rem; }
+            .diagram-container { padding: 24px 16px 20px; }
+        }
+
+        .detail-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .detail-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            border-radius: 12px 12px 0 0;
+            opacity: 0.7;
+        }
+
+        .detail-card:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 4px 24px rgba(56, 189, 248, 0.06);
+        }
+
+        .detail-card:nth-child(1)::before { background: var(--accent-blue); }
+        .detail-card:nth-child(2)::before { background: var(--accent-purple); }
+        .detail-card:nth-child(3)::before { background: var(--accent-green); }
+        .detail-card:nth-child(4)::before { background: var(--accent-amber); }
+        .detail-card:nth-child(5)::before { background: var(--accent-red); }
+        .detail-card:nth-child(6)::before { background: var(--accent-teal); }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .step-1 { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.3); }
+        .step-2 { background: rgba(167, 139, 250, 0.15); color: var(--accent-purple); border: 1px solid rgba(167, 139, 250, 0.3); }
+        .step-3 { background: rgba(52, 211, 153, 0.15); color: var(--accent-green); border: 1px solid rgba(52, 211, 153, 0.3); }
+        .step-4 { background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, 0.3); }
+        .step-5 { background: rgba(248, 113, 113, 0.15); color: var(--accent-red); border: 1px solid rgba(248, 113, 113, 0.3); }
+        .step-6 { background: rgba(45, 212, 191, 0.15); color: var(--accent-teal); border: 1px solid rgba(45, 212, 191, 0.3); }
+
+        .card-header h3 {
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .detail-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .detail-card li {
+            padding: 5px 0;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            display: flex;
+            gap: 8px;
+        }
+
+        .detail-card li::before {
+            content: ">";
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            flex-shrink: 0;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 48px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+        }
+
+        .footer-line {
+            width: 40px;
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            .header-tag .dot { animation: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="header">
+            <div class="header-tag">
+                <span class="dot"></span>
+                AI-Powered Development Pipeline
+            </div>
+            <h1>AI<span class="highlight">_</span>Driven Software<br>Development Lifecycle</h1>
+            <p class="subtitle">End-to-end software delivery powered by autonomous AI Agents — from requirements analysis to production deployment.</p>
+        </div>
+
+        <div class="diagram-container">
+            <div class="terminal-bar">
+                <div class="terminal-dot red"></div>
+                <div class="terminal-dot yellow"></div>
+                <div class="terminal-dot green"></div>
+                <span class="terminal-title">workflow.pipeline — ai-agent-orchestration</span>
+            </div>
+
+            <div class="mermaid" data-processed="true"><svg id="mermaid-1775636166746" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="flowchart" style="max-width: 792.27734375px;" viewBox="0 0 792.27734375 2024.5" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mermaid-1775636166746{font-family:'JetBrains Mono','Fira Code',monospace;font-size:13px;fill:#ccc;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#mermaid-1775636166746 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#mermaid-1775636166746 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#mermaid-1775636166746 .error-icon{fill:#a44141;}#mermaid-1775636166746 .error-text{fill:#ddd;stroke:#ddd;}#mermaid-1775636166746 .edge-thickness-normal{stroke-width:1px;}#mermaid-1775636166746 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-1775636166746 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-1775636166746 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-1775636166746 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-1775636166746 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-1775636166746 .marker{fill:#475569;stroke:#475569;}#mermaid-1775636166746 .marker.cross{stroke:#475569;}#mermaid-1775636166746 svg{font-family:'JetBrains Mono','Fira Code',monospace;font-size:13px;}#mermaid-1775636166746 p{margin:0;}#mermaid-1775636166746 .label{font-family:'JetBrains Mono','Fira Code',monospace;color:#ccc;}#mermaid-1775636166746 .cluster-label text{fill:#F9FFFE;}#mermaid-1775636166746 .cluster-label span{color:#F9FFFE;}#mermaid-1775636166746 .cluster-label span p{background-color:transparent;}#mermaid-1775636166746 .label text,#mermaid-1775636166746 span{fill:#ccc;color:#ccc;}#mermaid-1775636166746 .node rect,#mermaid-1775636166746 .node circle,#mermaid-1775636166746 .node ellipse,#mermaid-1775636166746 .node polygon,#mermaid-1775636166746 .node path{fill:#1f2020;stroke:#ccc;stroke-width:1px;}#mermaid-1775636166746 .rough-node .label text,#mermaid-1775636166746 .node .label text,#mermaid-1775636166746 .image-shape .label,#mermaid-1775636166746 .icon-shape .label{text-anchor:middle;}#mermaid-1775636166746 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-1775636166746 .rough-node .label,#mermaid-1775636166746 .node .label,#mermaid-1775636166746 .image-shape .label,#mermaid-1775636166746 .icon-shape .label{text-align:center;}#mermaid-1775636166746 .node.clickable{cursor:pointer;}#mermaid-1775636166746 .root .anchor path{fill:#475569!important;stroke-width:0;stroke:#475569;}#mermaid-1775636166746 .arrowheadPath{fill:lightgrey;}#mermaid-1775636166746 .edgePath .path{stroke:#475569;stroke-width:1px;}#mermaid-1775636166746 .flowchart-link{stroke:#475569;fill:none;}#mermaid-1775636166746 .edgeLabel{background-color:hsl(0, 0%, 34.4117647059%);text-align:center;}#mermaid-1775636166746 .edgeLabel p{background-color:hsl(0, 0%, 34.4117647059%);}#mermaid-1775636166746 .edgeLabel rect{opacity:0.5;background-color:hsl(0, 0%, 34.4117647059%);fill:hsl(0, 0%, 34.4117647059%);}#mermaid-1775636166746 .labelBkg{background-color:rgba(87.75, 87.75, 87.75, 0.5);}#mermaid-1775636166746 .cluster rect{fill:hsl(180, 1.5873015873%, 28.3529411765%);stroke:rgba(255, 255, 255, 0.25);stroke-width:1px;}#mermaid-1775636166746 .cluster text{fill:#F9FFFE;}#mermaid-1775636166746 .cluster span{color:#F9FFFE;}#mermaid-1775636166746 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:12px;background:#0F1629;border:1px solid rgba(255, 255, 255, 0.25);border-radius:2px;pointer-events:none;z-index:100;}#mermaid-1775636166746 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#ccc;}#mermaid-1775636166746 rect.text{fill:none;stroke-width:0;}#mermaid-1775636166746 .icon-shape,#mermaid-1775636166746 .image-shape{background-color:hsl(0, 0%, 34.4117647059%);text-align:center;}#mermaid-1775636166746 .icon-shape p,#mermaid-1775636166746 .image-shape p{background-color:hsl(0, 0%, 34.4117647059%);padding:2px;}#mermaid-1775636166746 .icon-shape .label rect,#mermaid-1775636166746 .image-shape .label rect{opacity:0.5;background-color:hsl(0, 0%, 34.4117647059%);fill:hsl(0, 0%, 34.4117647059%);}#mermaid-1775636166746 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#mermaid-1775636166746 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#mermaid-1775636166746 .node .neo-node{stroke:#ccc;}#mermaid-1775636166746 [data-look="neo"].node rect,#mermaid-1775636166746 [data-look="neo"].cluster rect,#mermaid-1775636166746 [data-look="neo"].node polygon{stroke:url(#mermaid-1775636166746-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1775636166746 [data-look="neo"].node path{stroke:url(#mermaid-1775636166746-gradient);stroke-width:1px;}#mermaid-1775636166746 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1775636166746 [data-look="neo"].node .neo-line path{stroke:#ccc;filter:none;}#mermaid-1775636166746 [data-look="neo"].node circle{stroke:url(#mermaid-1775636166746-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1775636166746 [data-look="neo"].node circle .state-start{fill:#000000;}#mermaid-1775636166746 [data-look="neo"].icon-shape .icon{fill:url(#mermaid-1775636166746-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1775636166746 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#mermaid-1775636166746-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1775636166746 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}#mermaid-1775636166746 .userClass&gt;*{fill:#0c4a6e!important;stroke:#38bdf8!important;color:#e0f2fe!important;stroke-width:2px!important;}#mermaid-1775636166746 .userClass span{fill:#0c4a6e!important;stroke:#38bdf8!important;color:#e0f2fe!important;stroke-width:2px!important;}#mermaid-1775636166746 .userClass tspan{fill:#e0f2fe!important;}#mermaid-1775636166746 .planClass&gt;*{fill:#2e1065!important;stroke:#a78bfa!important;color:#ede9fe!important;stroke-width:2px!important;}#mermaid-1775636166746 .planClass span{fill:#2e1065!important;stroke:#a78bfa!important;color:#ede9fe!important;stroke-width:2px!important;}#mermaid-1775636166746 .planClass tspan{fill:#ede9fe!important;}#mermaid-1775636166746 .docClass&gt;*{fill:#312e81!important;stroke:#818cf8!important;color:#e0e7ff!important;stroke-width:2px!important;}#mermaid-1775636166746 .docClass span{fill:#312e81!important;stroke:#818cf8!important;color:#e0e7ff!important;stroke-width:2px!important;}#mermaid-1775636166746 .docClass tspan{fill:#e0e7ff!important;}#mermaid-1775636166746 .codeClass&gt;*{fill:#064e3b!important;stroke:#34d399!important;color:#d1fae5!important;stroke-width:2px!important;}#mermaid-1775636166746 .codeClass span{fill:#064e3b!important;stroke:#34d399!important;color:#d1fae5!important;stroke-width:2px!important;}#mermaid-1775636166746 .codeClass tspan{fill:#d1fae5!important;}#mermaid-1775636166746 .testClass&gt;*{fill:#78350f!important;stroke:#fbbf24!important;color:#fef3c7!important;stroke-width:2px!important;}#mermaid-1775636166746 .testClass span{fill:#78350f!important;stroke:#fbbf24!important;color:#fef3c7!important;stroke-width:2px!important;}#mermaid-1775636166746 .testClass tspan{fill:#fef3c7!important;}#mermaid-1775636166746 .reviewClass&gt;*{fill:#7f1d1d!important;stroke:#f87171!important;color:#fee2e2!important;stroke-width:2px!important;}#mermaid-1775636166746 .reviewClass span{fill:#7f1d1d!important;stroke:#f87171!important;color:#fee2e2!important;stroke-width:2px!important;}#mermaid-1775636166746 .reviewClass tspan{fill:#fee2e2!important;}#mermaid-1775636166746 .deployClass&gt;*{fill:#134e4a!important;stroke:#2dd4bf!important;color:#ccfbf1!important;stroke-width:2px!important;}#mermaid-1775636166746 .deployClass span{fill:#134e4a!important;stroke:#2dd4bf!important;color:#ccfbf1!important;stroke-width:2px!important;}#mermaid-1775636166746 .deployClass tspan{fill:#ccfbf1!important;}</style><g><marker id="mermaid-1775636166746_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1775636166746_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1775636166746_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1775636166746_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="mermaid-1775636166746_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1775636166746_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1775636166746_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1775636166746_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1775636166746_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1775636166746_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1775636166746_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="mermaid-1775636166746_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path d="M244.551,225.75L244.551,257.208C244.551,288.667,244.551,351.583,246.931,389.417C249.311,427.251,254.071,440.002,256.45,446.377L258.83,452.753" id="mermaid-1775636166746-L_USER_PHASE1_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_USER_PHASE1_0" data-points="W3sieCI6MjQ0LjU1MDc4MTI1LCJ5IjoyMjUuNzV9LHsieCI6MjQ0LjU1MDc4MTI1LCJ5Ijo0MTQuNX0seyJ4IjoyNjAuMjI5MjY2ODI2OTIzMSwieSI6NDU2LjV9XQ==" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path><path d="M346.461,918.5L346.461,925.5C346.461,932.5,346.461,946.5,346.461,959.833C346.461,973.167,346.461,985.833,346.461,992.167L346.461,998.5" id="mermaid-1775636166746-L_PHASE1_PHASE2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_PHASE1_PHASE2_0" data-points="W3sieCI6MzQ2LjQ2MDkzNzUsInkiOjkxOC41fSx7IngiOjM0Ni40NjA5Mzc1LCJ5Ijo5NjAuNX0seyJ4IjozNDYuNDYwOTM3NSwieSI6MTAwMi41fV0=" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path><path d="M273.95,1284.5L270.351,1291.5C266.751,1298.5,259.551,1312.5,257.678,1325.857C255.804,1339.213,259.257,1351.927,260.984,1358.283L262.71,1364.64" id="mermaid-1775636166746-L_PHASE2_PHASE3_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_PHASE2_PHASE3_0" data-points="W3sieCI6MjczLjk1MDQzNTQ1MDgxOTY3LCJ5IjoxMjg0LjV9LHsieCI6MjUyLjM1MTU2MjUsInkiOjEzMjYuNX0seyJ4IjoyNjMuNzU4NzU5NDY5Njk3LCJ5IjoxMzY4LjV9XQ==" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path><path d="M299.406,1631L299.406,1638C299.406,1645,299.406,1659,327.191,1682.37C354.976,1705.74,410.546,1738.48,438.331,1754.85L466.116,1771.22" id="mermaid-1775636166746-L_PHASE3_PHASE4_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_PHASE3_PHASE4_0" data-points="W3sieCI6Mjk5LjQwNjI1LCJ5IjoxNjMxfSx7IngiOjI5OS40MDYyNSwieSI6MTY3M30seyJ4Ijo0NjkuNTYyNSwieSI6MTc3My4yNTA2MjA4ODA2OTU0fV0=" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path><path d="M340.963,1368.5L343.18,1361.5C345.396,1354.5,349.829,1340.5,351.775,1327.166C353.722,1313.832,353.182,1301.164,352.912,1294.83L352.642,1288.496" id="mermaid-1775636166746-L_PHASE3_PHASE2_0" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_PHASE3_PHASE2_0" data-points="W3sieCI6MzQwLjk2MzQyMzI5NTQ1NDU2LCJ5IjoxMzY4LjV9LHsieCI6MzU0LjI2MTcxODc1LCJ5IjoxMzI2LjV9LHsieCI6MzUyLjQ3MTM3NTUxMjI5NTEsInkiOjEyODQuNX1d" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path><path d="M661.057,1715L662.659,1708C664.261,1701,667.464,1687,669.066,1651.125C670.668,1615.25,670.668,1557.5,670.668,1499.75C670.668,1442,670.668,1384.25,670.668,1324.875C670.668,1265.5,670.668,1204.5,670.668,1143.5C670.668,1082.5,670.668,1021.5,670.668,945.5C670.668,869.5,670.668,778.5,670.668,687.5C670.668,596.5,670.668,505.5,669.862,453.661C669.057,401.823,667.445,389.145,666.64,382.807L665.834,376.468" id="mermaid-1775636166746-L_PHASE4_PHASE5_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_PHASE4_PHASE5_0" data-points="W3sieCI6NjYxLjA1NzQzODU5NDM1OCwieSI6MTcxNX0seyJ4Ijo2NzAuNjY3OTY4NzUsInkiOjE2NzN9LHsieCI6NjcwLjY2Nzk2ODc1LCJ5IjoxNDk5Ljc1fSx7IngiOjY3MC42Njc5Njg3NSwieSI6MTMyNi41fSx7IngiOjY3MC42Njc5Njg3NSwieSI6MTE0My41fSx7IngiOjY3MC42Njc5Njg3NSwieSI6OTYwLjV9LHsieCI6NjcwLjY2Nzk2ODc1LCJ5Ijo2ODcuNX0seyJ4Ijo2NzAuNjY3OTY4NzUsInkiOjQxNC41fSx7IngiOjY2NS4zMjk0NDQ1MDI1MDg0LCJ5IjozNzIuNX1d" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path><path d="M713.305,1715L717.333,1708C721.361,1701,729.417,1687,733.445,1651.125C737.473,1615.25,737.473,1557.5,737.473,1499.75C737.473,1442,737.473,1384.25,696.059,1335.993C654.645,1287.735,571.818,1248.971,530.404,1229.588L488.99,1210.206" id="mermaid-1775636166746-L_PHASE4_PHASE2_0" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_PHASE4_PHASE2_0" data-points="W3sieCI6NzEzLjMwNTQ2MjY3MDIzMzUsInkiOjE3MTV9LHsieCI6NzM3LjQ3MjY1NjI1LCJ5IjoxNjczfSx7IngiOjczNy40NzI2NTYyNSwieSI6MTQ5OS43NX0seyJ4Ijo3MzcuNDcyNjU2MjUsInkiOjEzMjYuNX0seyJ4Ijo0ODUuMzY3MTg3NSwieSI6MTIwOC41MTA0Mzk2NjQ3MzE4fV0=" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path><path d="M507.164,337.741L495.454,350.534C483.745,363.328,460.326,388.914,446.506,408.074C432.687,427.234,428.468,439.969,426.359,446.336L424.25,452.703" id="mermaid-1775636166746-L_PHASE5_PHASE1_0" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_PHASE5_PHASE1_0" data-points="W3sieCI6NTA3LjE2NDA2MjUsInkiOjMzNy43NDEzNDA5MjAzMzY1fSx7IngiOjQzNi45MDYyNSwieSI6NDE0LjV9LHsieCI6NDIyLjk5MTU4NjUzODQ2MTU1LCJ5Ijo0NTYuNX1d" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(244.55078125, 414.5)"><g class="label" data-id="L_USER_PHASE1_0" transform="translate(-46.8046875, -19.5)"><foreignobject width="93.609375" height="39"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>Requirements<br>&amp; Feedback</p></span></div></foreignobject></g></g><g class="edgeLabel" transform="translate(346.4609375, 960.5)"><g class="label" data-id="L_PHASE1_PHASE2_0" transform="translate(-54.6015625, -19.5)"><foreignobject width="109.203125" height="39"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>Plan &amp;<br>Specifications</p></span></div></foreignobject></g></g><g class="edgeLabel" transform="translate(253.19917, 1324.8518)"><g class="label" data-id="L_PHASE2_PHASE3_0" transform="translate(-23.40625, -19.5)"><foreignobject width="46.8125" height="39"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>Source<br>Code</p></span></div></foreignobject></g></g><g class="edgeLabel" transform="translate(299.40625, 1673)"><g class="label" data-id="L_PHASE3_PHASE4_0" transform="translate(-27.3046875, -19.5)"><foreignobject width="54.609375" height="39"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>Test<br>Results</p></span></div></foreignobject></g></g><g class="edgeLabel" transform="translate(354.26171875, 1326.5)"><g class="label" data-id="L_PHASE3_PHASE2_0" transform="translate(-50.703125, -19.5)"><foreignobject width="101.40625" height="39"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>Tests Fail<br>Fix &amp; Re-test</p></span></div></foreignobject></g></g><g class="edgeLabel" transform="translate(670.66796875, 1143.5)"><g class="label" data-id="L_PHASE4_PHASE5_0" transform="translate(-31.203125, -9.75)"><foreignobject width="62.40625" height="19.5"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>Approved</p></span></div></foreignobject></g></g><g class="edgeLabel" transform="translate(737.47265625, 1499.75)"><g class="label" data-id="L_PHASE4_PHASE2_0" transform="translate(-46.8046875, -19.5)"><foreignobject width="93.609375" height="39"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>Issues Found<br>Refactor</p></span></div></foreignobject></g></g><g class="edgeLabel" transform="translate(457.0985, 392.43939)"><g class="label" data-id="L_PHASE5_PHASE1_0" transform="translate(-42.90625, -9.75)"><foreignobject width="85.8125" height="19.5"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>Docs Update</p></span></div></foreignobject></g></g></g><g class="nodes"><g class="root" transform="translate(499.1640625, 0)"><g class="clusters"><g class="cluster" id="mermaid-1775636166746-PHASE5" data-look="classic"><rect style="" x="8" y="8" width="270" height="364.5"></rect><g class="cluster-label" transform="translate(76.6953125, 8)"><foreignobject width="132.609375" height="19.5"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>STEP 5 : Delivery</p></span></div></foreignobject></g></g></g><g class="edgePaths"><path d="M143,94.5L143,100.333C143,106.167,143,117.833,143,128.833C143,139.833,143,150.167,143,155.333L143,160.5" id="mermaid-1775636166746-L_COMMIT_PR_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_COMMIT_PR_0" data-points="W3sieCI6MTQzLCJ5Ijo5NC41fSx7IngiOjE0MywieSI6MTI5LjV9LHsieCI6MTQzLCJ5IjoxNjQuNX1d" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path><path d="M143,216L143,221.833C143,227.667,143,239.333,143,250.333C143,261.333,143,271.667,143,276.833L143,282" id="mermaid-1775636166746-L_PR_DEPLOY_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_PR_DEPLOY_0" data-points="W3sieCI6MTQzLCJ5IjoyMTZ9LHsieCI6MTQzLCJ5IjoyNTF9LHsieCI6MTQzLCJ5IjoyODZ9XQ==" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_COMMIT_PR_0" transform="translate(0, 0)"><foreignobject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignobject></g></g><g class="edgeLabel"><g class="label" data-id="L_PR_DEPLOY_0" transform="translate(0, 0)"><foreignobject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignobject></g></g></g><g class="nodes"><g class="node default deployClass" id="mermaid-1775636166746-flowchart-COMMIT-26" data-look="classic" transform="translate(143, 68.75)"><rect class="basic label-container" style="fill:#134e4a !important;stroke:#2dd4bf !important;stroke-width:2px !important" x="-98.3046875" y="-25.75" width="196.609375" height="51.5"></rect><g class="label" style="color:#ccfbf1 !important" transform="translate(-66.3046875, -9.75)"><rect></rect><foreignobject width="132.609375" height="19.5"><div style="color: rgb(204, 251, 241) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#ccfbf1 !important" class="nodeLabel"><p>Git Commit &amp; Push</p></span></div></foreignobject></g></g><g class="node default deployClass" id="mermaid-1775636166746-flowchart-PR-27" data-look="classic" transform="translate(143, 190.25)"><rect class="basic label-container" style="fill:#134e4a !important;stroke:#2dd4bf !important;stroke-width:2px !important" x="-78.8046875" y="-25.75" width="157.609375" height="51.5"></rect><g class="label" style="color:#ccfbf1 !important" transform="translate(-46.8046875, -9.75)"><rect></rect><foreignobject width="93.609375" height="19.5"><div style="color: rgb(204, 251, 241) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#ccfbf1 !important" class="nodeLabel"><p>Pull Request</p></span></div></foreignobject></g></g><g class="node default deployClass" id="mermaid-1775636166746-flowchart-DEPLOY-28" data-look="classic" transform="translate(143, 311.75)"><rect class="basic label-container" style="fill:#134e4a !important;stroke:#2dd4bf !important;stroke-width:2px !important" x="-110" y="-25.75" width="220" height="51.5"></rect><g class="label" style="color:#ccfbf1 !important" transform="translate(-78, -9.75)"><rect></rect><foreignobject width="156" height="19.5"><div style="color: rgb(204, 251, 241) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#ccfbf1 !important" class="nodeLabel"><p>Deploy to Production</p></span></div></foreignobject></g></g></g></g><g class="root" transform="translate(461.5625, 1707)"><g class="clusters"><g class="cluster" id="mermaid-1775636166746-PHASE4" data-look="classic"><rect style="" x="8" y="8" width="314" height="301.5"></rect><g class="cluster-label" transform="translate(87, 8)"><foreignobject width="156" height="19.5"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>STEP 4 : Code Review</p></span></div></foreignobject></g></g></g><g class="edgePaths"><path d="M165,114L165,119.833C165,125.667,165,137.333,165,148.333C165,159.333,165,169.667,165,174.833L165,180" id="mermaid-1775636166746-L_REVIEWER_REPORT_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_REVIEWER_REPORT_0" data-points="W3sieCI6MTY1LCJ5IjoxMTR9LHsieCI6MTY1LCJ5IjoxNDl9LHsieCI6MTY1LCJ5IjoxODR9XQ==" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_REVIEWER_REPORT_0" transform="translate(0, 0)"><foreignobject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignobject></g></g></g><g class="nodes"><g class="node default reviewClass" id="mermaid-1775636166746-flowchart-REVIEWER-22" data-look="classic" transform="translate(165, 78.5)"><rect class="basic label-container" style="fill:#7f1d1d !important;stroke:#f87171 !important;stroke-width:2px !important" x="-125.6015625" y="-35.5" width="251.203125" height="71"></rect><g class="label" style="color:#fee2e2 !important" transform="translate(-93.6015625, -19.5)"><rect></rect><foreignobject width="187.203125" height="39"><div style="color: rgb(254, 226, 226) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#fee2e2 !important" class="nodeLabel"><p>Code Reviewer Agent<br>Quality &amp; Security Audit</p></span></div></foreignobject></g></g><g class="node default reviewClass" id="mermaid-1775636166746-flowchart-REPORT-23" data-look="classic" transform="translate(165, 229.25)"><rect class="basic label-container" style="fill:#7f1d1d !important;stroke:#f87171 !important;stroke-width:2px !important" x="-132" y="-45.25" width="264" height="90.5"></rect><g class="label" style="color:#fee2e2 !important" transform="translate(-100, -29.25)"><rect></rect><foreignobject width="200" height="58.5"><div style="color: rgb(254, 226, 226) !important; display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#fee2e2 !important" class="nodeLabel"><p>Review Report<br>Findings &amp; Recommendations</p></span></div></foreignobject></g></g></g></g><g class="root" transform="translate(0, 1360.5)"><g class="clusters"><g class="cluster" id="mermaid-1775636166746-PHASE3" data-look="classic"><rect style="" x="8" y="8" width="582.8125" height="262.5"></rect><g class="cluster-label" transform="translate(237, 8)"><foreignobject width="124.8125" height="19.5"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>STEP 3 : Testing</p></span></div></foreignobject></g></g></g><g class="edgePaths"><path d="M202.946,114L186.455,119.833C169.964,125.667,136.982,137.333,120.491,148.333C104,159.333,104,169.667,104,174.833L104,180" id="mermaid-1775636166746-L_TESTER_UNIT_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_TESTER_UNIT_0" data-points="W3sieCI6MjAyLjk0NTU4OTUzOTAwNzA3LCJ5IjoxMTR9LHsieCI6MTA0LCJ5IjoxNDl9LHsieCI6MTA0LCJ5IjoxODR9XQ==" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path><path d="M303.305,114L303.305,119.833C303.305,125.667,303.305,137.333,303.305,148.333C303.305,159.333,303.305,169.667,303.305,174.833L303.305,180" id="mermaid-1775636166746-L_TESTER_INTEG_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_TESTER_INTEG_0" data-points="W3sieCI6MzAzLjMwNDY4NzUsInkiOjExNH0seyJ4IjozMDMuMzA0Njg3NSwieSI6MTQ5fSx7IngiOjMwMy4zMDQ2ODc1LCJ5IjoxODR9XQ==" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path><path d="M401.701,114L417.869,119.833C434.037,125.667,466.374,137.333,482.543,148.333C498.711,159.333,498.711,169.667,498.711,174.833L498.711,180" id="mermaid-1775636166746-L_TESTER_E2E_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_TESTER_E2E_0" data-points="W3sieCI6NDAxLjcwMDc0MjQ2NDUzOSwieSI6MTE0fSx7IngiOjQ5OC43MTA5Mzc1LCJ5IjoxNDl9LHsieCI6NDk4LjcxMDkzNzUsInkiOjE4NH1d" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_TESTER_UNIT_0" transform="translate(0, 0)"><foreignobject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignobject></g></g><g class="edgeLabel"><g class="label" data-id="L_TESTER_INTEG_0" transform="translate(0, 0)"><foreignobject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignobject></g></g><g class="edgeLabel"><g class="label" data-id="L_TESTER_E2E_0" transform="translate(0, 0)"><foreignobject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignobject></g></g></g><g class="nodes"><g class="node default testClass" id="mermaid-1775636166746-flowchart-TESTER-12" data-look="classic" transform="translate(303.3046875, 78.5)"><rect class="basic label-container" style="fill:#78350f !important;stroke:#fbbf24 !important;stroke-width:2px !important" x="-113.90625" y="-35.5" width="227.8125" height="71"></rect><g class="label" style="color:#fef3c7 !important" transform="translate(-81.90625, -19.5)"><rect></rect><foreignobject width="163.8125" height="39"><div style="color: rgb(254, 243, 199) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#fef3c7 !important" class="nodeLabel"><p>Tester Agent<br>Write &amp; Execute Tests</p></span></div></foreignobject></g></g><g class="node default testClass" id="mermaid-1775636166746-flowchart-UNIT-13" data-look="classic" transform="translate(104, 209.75)"><rect class="basic label-container" style="fill:#78350f !important;stroke:#fbbf24 !important;stroke-width:2px !important" x="-71" y="-25.75" width="142" height="51.5"></rect><g class="label" style="color:#fef3c7 !important" transform="translate(-39, -9.75)"><rect></rect><foreignobject width="78" height="19.5"><div style="color: rgb(254, 243, 199) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#fef3c7 !important" class="nodeLabel"><p>Unit Tests</p></span></div></foreignobject></g></g><g class="node default testClass" id="mermaid-1775636166746-flowchart-INTEG-14" data-look="classic" transform="translate(303.3046875, 209.75)"><rect class="basic label-container" style="fill:#78350f !important;stroke:#fbbf24 !important;stroke-width:2px !important" x="-98.3046875" y="-25.75" width="196.609375" height="51.5"></rect><g class="label" style="color:#fef3c7 !important" transform="translate(-66.3046875, -9.75)"><rect></rect><foreignobject width="132.609375" height="19.5"><div style="color: rgb(254, 243, 199) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#fef3c7 !important" class="nodeLabel"><p>Integration Tests</p></span></div></foreignobject></g></g><g class="node default testClass" id="mermaid-1775636166746-flowchart-E2E-15" data-look="classic" transform="translate(498.7109375, 209.75)"><rect class="basic label-container" style="fill:#78350f !important;stroke:#fbbf24 !important;stroke-width:2px !important" x="-67.1015625" y="-25.75" width="134.203125" height="51.5"></rect><g class="label" style="color:#fef3c7 !important" transform="translate(-35.1015625, -9.75)"><rect></rect><foreignobject width="70.203125" height="19.5"><div style="color: rgb(254, 243, 199) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#fef3c7 !important" class="nodeLabel"><p>E2E Tests</p></span></div></foreignobject></g></g></g></g><g class="root" transform="translate(199.5546875, 994.5)"><g class="clusters"><g class="cluster" id="mermaid-1775636166746-PHASE2" data-look="classic"><rect style="" x="8" y="8" width="277.8125" height="282"></rect><g class="cluster-label" transform="translate(57.203125, 8)"><foreignobject width="179.40625" height="19.5"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>STEP 2 : Implementation</p></span></div></foreignobject></g></g></g><g class="edgePaths"><path d="M146.906,114L146.906,119.833C146.906,125.667,146.906,137.333,146.906,148.333C146.906,159.333,146.906,169.667,146.906,174.833L146.906,180" id="mermaid-1775636166746-L_CODER_CODE_FILES_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_CODER_CODE_FILES_0" data-points="W3sieCI6MTQ2LjkwNjI1LCJ5IjoxMTR9LHsieCI6MTQ2LjkwNjI1LCJ5IjoxNDl9LHsieCI6MTQ2LjkwNjI1LCJ5IjoxODR9XQ==" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_CODER_CODE_FILES_0" transform="translate(0, 0)"><foreignobject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignobject></g></g></g><g class="nodes"><g class="node default codeClass" id="mermaid-1775636166746-flowchart-CODER-8" data-look="classic" transform="translate(146.90625, 78.5)"><rect class="basic label-container" style="fill:#064e3b !important;stroke:#34d399 !important;stroke-width:2px !important" x="-113.90625" y="-35.5" width="227.8125" height="71"></rect><g class="label" style="color:#d1fae5 !important" transform="translate(-81.90625, -19.5)"><rect></rect><foreignobject width="163.8125" height="39"><div style="color: rgb(209, 250, 229) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#d1fae5 !important" class="nodeLabel"><p>Developer Agent<br>Write Production Code</p></span></div></foreignobject></g></g><g class="node default codeClass" id="mermaid-1775636166746-flowchart-CODE_FILES-9" data-look="classic" transform="translate(146.90625, 219.5)"><rect class="basic label-container" style="fill:#064e3b !important;stroke:#34d399 !important;stroke-width:2px !important" x="-110" y="-35.5" width="220" height="71"></rect><g class="label" style="color:#d1fae5 !important" transform="translate(-78, -19.5)"><rect></rect><foreignobject width="156" height="39"><div style="color: rgb(209, 250, 229) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#d1fae5 !important" class="nodeLabel"><p>Source Code<br>Clean &amp; Maintainable</p></span></div></foreignobject></g></g></g></g><g class="root" transform="translate(181.4609375, 448.5)"><g class="clusters"><g class="cluster" id="mermaid-1775636166746-PHASE1" data-look="classic"><rect style="" x="8" y="8" width="314" height="462"></rect><g class="cluster-label" transform="translate(36.296875, 8)"><foreignobject width="257.40625" height="19.5"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>STEP 1 : Planning &amp; Documentation</p></span></div></foreignobject></g></g></g><g class="edgePaths"><path d="M165,114L165,119.833C165,125.667,165,137.333,165,148.333C165,159.333,165,169.667,165,174.833L165,180" id="mermaid-1775636166746-L_PLANNER_RESEARCHER_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_PLANNER_RESEARCHER_0" data-points="W3sieCI6MTY1LCJ5IjoxMTR9LHsieCI6MTY1LCJ5IjoxNDl9LHsieCI6MTY1LCJ5IjoxODR9XQ==" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path><path d="M165,274.5L165,280.333C165,286.167,165,297.833,165,308.833C165,319.833,165,330.167,165,335.333L165,340.5" id="mermaid-1775636166746-L_RESEARCHER_DOCS_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_RESEARCHER_DOCS_0" data-points="W3sieCI6MTY1LCJ5IjoyNzQuNX0seyJ4IjoxNjUsInkiOjMwOS41fSx7IngiOjE2NSwieSI6MzQ0LjV9XQ==" data-look="classic" marker-end="url(#mermaid-1775636166746_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_PLANNER_RESEARCHER_0" transform="translate(0, 0)"><foreignobject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignobject></g></g><g class="edgeLabel"><g class="label" data-id="L_RESEARCHER_DOCS_0" transform="translate(0, 0)"><foreignobject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignobject></g></g></g><g class="nodes"><g class="node default planClass" id="mermaid-1775636166746-flowchart-PLANNER-1" data-look="classic" transform="translate(165, 78.5)"><rect class="basic label-container" style="fill:#2e1065 !important;stroke:#a78bfa !important;stroke-width:2px !important" x="-113.90625" y="-35.5" width="227.8125" height="71"></rect><g class="label" style="color:#ede9fe !important" transform="translate(-81.90625, -19.5)"><rect></rect><foreignobject width="163.8125" height="39"><div style="color: rgb(237, 233, 254) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#ede9fe !important" class="nodeLabel"><p>Planner Agent<br>Analyze &amp; Create Plan</p></span></div></foreignobject></g></g><g class="node default docClass" id="mermaid-1775636166746-flowchart-RESEARCHER-2" data-look="classic" transform="translate(165, 229.25)"><rect class="basic label-container" style="fill:#312e81 !important;stroke:#818cf8 !important;stroke-width:2px !important" x="-132" y="-45.25" width="264" height="90.5"></rect><g class="label" style="color:#e0e7ff !important" transform="translate(-100, -29.25)"><rect></rect><foreignobject width="200" height="58.5"><div style="color: rgb(224, 231, 255) !important; display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#e0e7ff !important" class="nodeLabel"><p>Researcher Agent(s)<br>Parallel Technical Research</p></span></div></foreignobject></g></g><g class="node default docClass" id="mermaid-1775636166746-flowchart-DOCS-3" data-look="classic" transform="translate(165, 389.75)"><rect class="basic label-container" style="fill:#312e81 !important;stroke:#818cf8 !important;stroke-width:2px !important" x="-132" y="-45.25" width="264" height="90.5"></rect><g class="label" style="color:#e0e7ff !important" transform="translate(-100, -29.25)"><rect></rect><foreignobject width="200" height="58.5"><div style="color: rgb(224, 231, 255) !important; display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#e0e7ff !important" class="nodeLabel"><p>Documentation Output<br>Plan + Architecture + Specs</p></span></div></foreignobject></g></g></g></g><g class="node default userClass" id="mermaid-1775636166746-flowchart-USER-0" data-look="classic" transform="translate(244.55078125, 190.25)"><rect class="basic label-container" style="fill:#0c4a6e !important;stroke:#38bdf8 !important;stroke-width:2px !important" x="-110" y="-35.5" width="220" height="71"></rect><g class="label" style="color:#e0f2fe !important" transform="translate(-78, -19.5)"><rect></rect><foreignobject width="156" height="39"><div style="color: rgb(224, 242, 254) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#e0f2fe !important" class="nodeLabel"><p>User / Product Owner<br>Define Requirements</p></span></div></foreignobject></g></g></g></g></g><defs><filter id="mermaid-1775636166746-drop-shadow" height="130%" width="130%"><fedropshadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#FFFFFF"></fedropshadow></filter></defs><defs><filter id="mermaid-1775636166746-drop-shadow-small" height="150%" width="150%"><fedropshadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#FFFFFF"></fedropshadow></filter></defs><lineargradient id="mermaid-1775636166746-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#cccccc" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(180, 0%, 18.3529411765%)" stop-opacity="1"></stop></lineargradient></svg></div>
+
+            <div class="legend">
+                <div class="legend-item"><div class="legend-dot dot-blue"></div>User Input</div>
+                <div class="legend-item"><div class="legend-dot dot-purple"></div>Planning &amp; Docs</div>
+                <div class="legend-item"><div class="legend-dot dot-green"></div>Implementation</div>
+                <div class="legend-item"><div class="legend-dot dot-amber"></div>Testing &amp; QA</div>
+                <div class="legend-item"><div class="legend-dot dot-red"></div>Code Review</div>
+                <div class="legend-item"><div class="legend-dot dot-teal"></div>Delivery</div>
+            </div>
+        </div>
+
+        <div class="details">
+            <div class="detail-card">
+                <div class="card-header">
+                    <span class="step-num step-1">01</span>
+                    <h3>User Requirements</h3>
+                </div>
+                <ul>
+                    <li>Product Owner input via natural language</li>
+                    <li>AI Agent analyzes, clarifies ambiguities</li>
+                    <li>Confirms scope &amp; priority alignment</li>
+                </ul>
+            </div>
+            <div class="detail-card">
+                <div class="card-header">
+                    <span class="step-num step-2">02</span>
+                    <h3>Planning &amp; Documentation</h3>
+                </div>
+                <ul>
+                    <li>Planner Agent creates implementation plan</li>
+                    <li>Researcher Agents run parallel technical research</li>
+                    <li>Auto-generates architecture, phases, specs</li>
+                </ul>
+            </div>
+            <div class="detail-card">
+                <div class="card-header">
+                    <span class="step-num step-3">03</span>
+                    <h3>Code Implementation</h3>
+                </div>
+                <ul>
+                    <li>Developer Agent codes per plan &amp; specs</li>
+                    <li>Follows coding standards &amp; architecture patterns</li>
+                    <li>Auto-checks compile errors after each file</li>
+                </ul>
+            </div>
+            <div class="detail-card">
+                <div class="card-header">
+                    <span class="step-num step-4">04</span>
+                    <h3>Automated Testing</h3>
+                </div>
+                <ul>
+                    <li>Tester Agent writes unit, integration, e2e tests</li>
+                    <li>Runs full test suite automatically</li>
+                    <li>Fail loop: fix code → re-test until pass</li>
+                </ul>
+            </div>
+            <div class="detail-card">
+                <div class="card-header">
+                    <span class="step-num step-5">05</span>
+                    <h3>Code Review</h3>
+                </div>
+                <ul>
+                    <li>Reviewer Agent audits quality &amp; security</li>
+                    <li>Detects edge cases, performance issues</li>
+                    <li>Issues found → refactor → re-test</li>
+                </ul>
+            </div>
+            <div class="detail-card">
+                <div class="card-header">
+                    <span class="step-num step-6">06</span>
+                    <h3>Delivery &amp; Deploy</h3>
+                </div>
+                <ul>
+                    <li>Auto-commit with conventional messages</li>
+                    <li>Creates PR with summary &amp; test plan</li>
+                    <li>Deploy &amp; sync documentation updates</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            <span class="footer-line"></span>
+            Powered by Claude Code — AI Agent Orchestration
+            <span class="footer-line"></span>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                darkMode: true,
+                background: '#0F1629',
+                primaryColor: '#0c4a6e',
+                primaryTextColor: '#e0f2fe',
+                primaryBorderColor: '#38bdf8',
+                lineColor: '#475569',
+                secondaryColor: '#2e1065',
+                tertiaryColor: '#0F1629',
+                fontSize: '13px',
+                fontFamily: "'JetBrains Mono', 'Fira Code', monospace"
+            },
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                padding: 16,
+                nodeSpacing: 30,
+                rankSpacing: 45
+            }
+        });
+    </script>
+
+
+<div class="mermaidTooltip" style="opacity: 0; position: absolute; text-align: center; max-width: 200px; padding: 2px; font-size: 12px; background: rgb(255, 255, 222); border: 1px solid rgb(51, 51, 51); border-radius: 2px; pointer-events: none; z-index: 100;"></div><div style="color-scheme: unset; forced-color-adjust: unset; math-depth: unset; position: absolute; position-anchor: unset; text-size-adjust: unset; appearance: unset; color: unset; font: unset; font-palette: unset; font-synthesis: unset; position-area: unset; text-orientation: unset; text-rendering: unset; text-spacing-trim: unset; -webkit-font-smoothing: unset; -webkit-locale: unset; -webkit-text-orientation: unset; -webkit-writing-mode: unset; writing-mode: unset; zoom: unset; accent-color: unset; place-content: unset; place-items: unset; place-self: unset; alignment-baseline: unset; anchor-name: unset; anchor-scope: unset; animation-composition: unset; animation: unset; animation-trigger: unset; app-region: unset; aspect-ratio: unset; backdrop-filter: unset; backface-visibility: unset; background: unset; background-blend-mode: unset; baseline-shift: unset; baseline-source: unset; block-size: unset; border-block: unset; border: unset; border-radius: unset; border-collapse: unset; border-end-end-radius: unset; border-end-start-radius: unset; border-inline: unset; border-start-end-radius: unset; border-start-start-radius: unset; bottom: unset; box-decoration-break: unset; box-shadow: unset; box-sizing: unset; break-after: unset; break-before: unset; break-inside: unset; buffered-rendering: unset; caption-side: unset; caret-animation: unset; caret-color: unset; caret-shape: unset; clear: unset; clip: unset; clip-path: unset; clip-rule: unset; color-interpolation: unset; color-interpolation-filters: unset; color-rendering: unset; columns: unset; column-fill: unset; gap: unset; column-rule: unset; column-span: unset; contain: unset; contain-intrinsic-block-size: unset; contain-intrinsic-size: unset; contain-intrinsic-inline-size: unset; container: unset; content: unset; content-visibility: unset; corner-shape: unset; corner-block-end-shape: unset; corner-block-start-shape: unset; counter-increment: unset; counter-reset: unset; counter-set: unset; cursor: unset; cx: unset; cy: unset; d: unset; display: unset; dominant-baseline: unset; dynamic-range-limit: unset; empty-cells: unset; field-sizing: unset; fill: unset; fill-opacity: unset; fill-rule: unset; filter: unset; flex: unset; flex-flow: unset; float: unset; flood-color: unset; flood-opacity: unset; grid: unset; grid-area: unset; height: unset; hyphenate-character: unset; hyphenate-limit-chars: unset; hyphens: unset; image-orientation: unset; image-rendering: unset; initial-letter: unset; inline-size: unset; inset-block: unset; inset-inline: unset; interactivity: unset; interest-delay: unset; interpolate-size: unset; isolation: unset; left: 0px; letter-spacing: unset; lighting-color: unset; line-break: unset; list-style: unset; margin-block: unset; margin: unset; margin-inline: unset; marker: unset; mask: unset; mask-type: unset; math-shift: unset; math-style: unset; max-block-size: unset; max-height: unset; max-inline-size: unset; max-width: unset; min-block-size: unset; min-height: unset; min-inline-size: unset; min-width: unset; mix-blend-mode: unset; object-fit: unset; object-position: unset; object-view-box: unset; offset: unset; opacity: unset; order: unset; orphans: unset; outline: unset; outline-offset: unset; overflow-anchor: unset; overflow-block: unset; overflow-clip-margin: unset; overflow-inline: unset; overflow-wrap: unset; overflow: unset; overlay: unset; overscroll-behavior-block: unset; overscroll-behavior-inline: unset; overscroll-behavior: unset; padding-block: unset; padding: unset; padding-inline: unset; page: unset; page-orientation: unset; paint-order: unset; perspective: unset; perspective-origin: unset; pointer-events: unset; position-try: unset; position-visibility: unset; print-color-adjust: unset; quotes: unset; r: unset; reading-flow: unset; reading-order: unset; resize: unset; right: unset; rotate: unset; ruby-align: unset; ruby-position: unset; rx: unset; ry: unset; scale: unset; scroll-behavior: unset; scroll-initial-target: unset; scroll-margin-block: unset; scroll-margin: unset; scroll-margin-inline: unset; scroll-marker-group: unset; scroll-padding-block: unset; scroll-padding: unset; scroll-padding-inline: unset; scroll-snap-align: unset; scroll-snap-stop: unset; scroll-snap-type: unset; scroll-target-group: unset; scroll-timeline: unset; scrollbar-color: unset; scrollbar-gutter: unset; scrollbar-width: unset; shape-image-threshold: unset; shape-margin: unset; shape-outside: unset; shape-rendering: unset; size: unset; speak: unset; stop-color: unset; stop-opacity: unset; stroke: unset; stroke-dasharray: unset; stroke-dashoffset: unset; stroke-linecap: unset; stroke-linejoin: unset; stroke-miterlimit: unset; stroke-opacity: unset; stroke-width: unset; tab-size: unset; table-layout: unset; text-align: unset; text-align-last: unset; text-anchor: unset; text-autospace: unset; text-box: unset; text-combine-upright: unset; text-decoration: unset; text-decoration-skip-ink: unset; text-emphasis: unset; text-emphasis-position: unset; text-indent: unset; text-justify: unset; text-overflow: unset; text-shadow: unset; text-transform: unset; text-underline-offset: unset; text-underline-position: unset; text-wrap: unset; timeline-scope: unset; timeline-trigger: unset; top: 0px; touch-action: unset; transform: unset; transform-box: unset; transform-origin: unset; transform-style: unset; transition: unset; translate: unset; trigger-scope: unset; user-select: unset; vector-effect: unset; vertical-align: unset; view-timeline: unset; view-transition-class: unset; view-transition-group: unset; view-transition-name: unset; visibility: unset; border-spacing: unset; -webkit-box-align: unset; -webkit-box-decoration-break: unset; -webkit-box-direction: unset; -webkit-box-flex: unset; -webkit-box-ordinal-group: unset; -webkit-box-orient: unset; -webkit-box-pack: unset; -webkit-box-reflect: unset; -webkit-line-break: unset; -webkit-line-clamp: unset; -webkit-mask-box-image: unset; -webkit-rtl-ordering: unset; -webkit-ruby-position: unset; -webkit-tap-highlight-color: unset; -webkit-text-combine: unset; -webkit-text-decorations-in-effect: unset; -webkit-text-fill-color: unset; -webkit-text-security: unset; -webkit-text-stroke: unset; -webkit-user-drag: unset; white-space-collapse: unset; widows: unset; width: unset; will-change: unset; word-break: unset; word-spacing: unset; x: unset; y: unset; z-index: unset;"><div style="color-scheme: unset; forced-color-adjust: unset; math-depth: unset; position: absolute; position-anchor: unset; text-size-adjust: unset; appearance: unset; color: unset; font: unset; font-palette: unset; font-synthesis: unset; position-area: unset; text-orientation: unset; text-rendering: unset; text-spacing-trim: unset; -webkit-font-smoothing: unset; -webkit-locale: unset; -webkit-text-orientation: unset; -webkit-writing-mode: unset; writing-mode: unset; zoom: unset; accent-color: unset; place-content: unset; place-items: unset; place-self: unset; alignment-baseline: unset; anchor-name: unset; anchor-scope: unset; animation-composition: unset; animation: unset; animation-trigger: unset; app-region: unset; aspect-ratio: unset; backdrop-filter: unset; backface-visibility: unset; background: unset; background-blend-mode: unset; baseline-shift: unset; baseline-source: unset; block-size: unset; border-block: unset; border: unset; border-radius: unset; border-collapse: unset; border-end-end-radius: unset; border-end-start-radius: unset; border-inline: unset; border-start-end-radius: unset; border-start-start-radius: unset; bottom: unset; box-decoration-break: unset; box-shadow: unset; box-sizing: unset; break-after: unset; break-before: unset; break-inside: unset; buffered-rendering: unset; caption-side: unset; caret-animation: unset; caret-color: unset; caret-shape: unset; clear: unset; clip: unset; clip-path: unset; clip-rule: unset; color-interpolation: unset; color-interpolation-filters: unset; color-rendering: unset; columns: unset; column-fill: unset; gap: unset; column-rule: unset; column-span: unset; contain: unset; contain-intrinsic-block-size: unset; contain-intrinsic-size: unset; contain-intrinsic-inline-size: unset; container: unset; content: unset; content-visibility: unset; corner-shape: unset; corner-block-end-shape: unset; corner-block-start-shape: unset; counter-increment: unset; counter-reset: unset; counter-set: unset; cursor: unset; cx: unset; cy: unset; d: unset; display: unset; dominant-baseline: unset; dynamic-range-limit: unset; empty-cells: unset; field-sizing: unset; fill: unset; fill-opacity: unset; fill-rule: unset; filter: unset; flex: unset; flex-flow: unset; float: unset; flood-color: unset; flood-opacity: unset; grid: unset; grid-area: unset; height: unset; hyphenate-character: unset; hyphenate-limit-chars: unset; hyphens: unset; image-orientation: unset; image-rendering: unset; initial-letter: unset; inline-size: unset; inset-block: unset; inset-inline: unset; interactivity: unset; interest-delay: unset; interpolate-size: unset; isolation: unset; left: 0px; letter-spacing: unset; lighting-color: unset; line-break: unset; list-style: unset; margin-block: unset; margin: unset; margin-inline: unset; marker: unset; mask: unset; mask-type: unset; math-shift: unset; math-style: unset; max-block-size: unset; max-height: unset; max-inline-size: unset; max-width: unset; min-block-size: unset; min-height: unset; min-inline-size: unset; min-width: unset; mix-blend-mode: unset; object-fit: unset; object-position: unset; object-view-box: unset; offset: unset; opacity: unset; order: unset; orphans: unset; outline: unset; outline-offset: unset; overflow-anchor: unset; overflow-block: unset; overflow-clip-margin: unset; overflow-inline: unset; overflow-wrap: unset; overflow: unset; overlay: unset; overscroll-behavior-block: unset; overscroll-behavior-inline: unset; overscroll-behavior: unset; padding-block: unset; padding: unset; padding-inline: unset; page: unset; page-orientation: unset; paint-order: unset; perspective: unset; perspective-origin: unset; pointer-events: unset; position-try: unset; position-visibility: unset; print-color-adjust: unset; quotes: unset; r: unset; reading-flow: unset; reading-order: unset; resize: unset; right: unset; rotate: unset; ruby-align: unset; ruby-position: unset; rx: unset; ry: unset; scale: unset; scroll-behavior: unset; scroll-initial-target: unset; scroll-margin-block: unset; scroll-margin: unset; scroll-margin-inline: unset; scroll-marker-group: unset; scroll-padding-block: unset; scroll-padding: unset; scroll-padding-inline: unset; scroll-snap-align: unset; scroll-snap-stop: unset; scroll-snap-type: unset; scroll-target-group: unset; scroll-timeline: unset; scrollbar-color: unset; scrollbar-gutter: unset; scrollbar-width: unset; shape-image-threshold: unset; shape-margin: unset; shape-outside: unset; shape-rendering: unset; size: unset; speak: unset; stop-color: unset; stop-opacity: unset; stroke: unset; stroke-dasharray: unset; stroke-dashoffset: unset; stroke-linecap: unset; stroke-linejoin: unset; stroke-miterlimit: unset; stroke-opacity: unset; stroke-width: unset; tab-size: unset; table-layout: unset; text-align: unset; text-align-last: unset; text-anchor: unset; text-autospace: unset; text-box: unset; text-combine-upright: unset; text-decoration: unset; text-decoration-skip-ink: unset; text-emphasis: unset; text-emphasis-position: unset; text-indent: unset; text-justify: unset; text-overflow: unset; text-shadow: unset; text-transform: unset; text-underline-offset: unset; text-underline-position: unset; text-wrap: unset; timeline-scope: unset; timeline-trigger: unset; top: 0px; touch-action: unset; transform: unset; transform-box: unset; transform-origin: unset; transform-style: unset; transition: unset; translate: unset; trigger-scope: unset; user-select: unset; vector-effect: unset; vertical-align: unset; view-timeline: unset; view-transition-class: unset; view-transition-group: unset; view-transition-name: unset; visibility: unset; border-spacing: unset; -webkit-box-align: unset; -webkit-box-decoration-break: unset; -webkit-box-direction: unset; -webkit-box-flex: unset; -webkit-box-ordinal-group: unset; -webkit-box-orient: unset; -webkit-box-pack: unset; -webkit-box-reflect: unset; -webkit-line-break: unset; -webkit-line-clamp: unset; -webkit-mask-box-image: unset; -webkit-rtl-ordering: unset; -webkit-ruby-position: unset; -webkit-tap-highlight-color: unset; -webkit-text-combine: unset; -webkit-text-decorations-in-effect: unset; -webkit-text-fill-color: unset; -webkit-text-security: unset; -webkit-text-stroke: unset; -webkit-user-drag: unset; white-space-collapse: unset; widows: unset; width: unset; will-change: unset; word-break: unset; word-spacing: unset; x: unset; y: unset; z-index: unset;"><template shadowrootmode="closed"><link rel="stylesheet" href="chrome-extension://gbefmodhlophhakmoecijeppjblibmie/contentscript.css"></template></div></div></body></html>
