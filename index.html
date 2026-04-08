@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent Glossary — Neural Cartography</title>
+<meta name="description" content="Tổng hợp thuật ngữ cơ bản về hệ thống AI Agent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── Design Tokens (Light Theme — high contrast for TV) ── */
+:root {
+  --bg: #f5f7fa;
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --border: rgba(0,0,0,0.08);
+  --border-card: rgba(0,0,0,0.10);
+  --text: #1a202c;
+  --text-body: rgba(0,0,0,0.82);
+  --text-muted: rgba(0,0,0,0.45);
+  --text-label: rgba(0,0,0,0.32);
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'Space Grotesk', sans-serif;
+  /* topic colors — darker/saturated for light bg contrast */
+  --c-cyan: #0891b2;
+  --c-blue: #2563eb;
+  --c-green: #16a34a;
+  --c-emerald: #059669;
+  --c-orange: #d97706;
+  --c-pink: #db2777;
+  --c-red: #dc2626;
+  --c-coral: #e11d48;
+  --c-teal: #0d9488;
+  --c-purple: #7c3aed;
+  --c-yellow: #ca8a04;
+  --c-magenta: #a21caf;
+  --c-rose: #ea580c;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  height: 100dvh;
+  width: 100vw;
+}
+
+/* ── Grid Background ── */
+.deck {
+  position: relative;
+  width: 100%; height: 100%;
+  background-image:
+    linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* ── Slides ── */
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: 48px 64px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr auto;
+  gap: 0 48px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.slide.active { opacity: 1; pointer-events: auto; }
+
+/* ── Slide Header ── */
+.slide-header {
+  grid-column: 1 / -1;
+  margin-bottom: 24px;
+}
+.slide-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.slide-line {
+  height: 2px;
+  margin-bottom: 8px;
+}
+.slide-title {
+  font-family: var(--font-body);
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.slide-subtitle {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ── Content Panels ── */
+.panel-left { display: flex; flex-direction: column; gap: 16px; align-self: start; }
+.panel-right { position: relative; display: flex; align-items: center; justify-content: center; }
+
+/* ── Cards ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 12px;
+  padding: 24px 28px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.card-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-label);
+  margin-bottom: 14px;
+}
+.card p {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--text-body);
+}
+
+/* ── List Card ── */
+.list-card { padding: 20px 24px; }
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.03);
+  margin-bottom: 6px;
+}
+.list-item:last-child { margin-bottom: 0; }
+.list-item-name {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  min-width: 130px;
+}
+.list-item-desc {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ── Page Number ── */
+.page-num {
+  position: absolute;
+  bottom: 28px; right: 48px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-label);
+  letter-spacing: 0.1em;
+}
+
+/* ── Navigation Dots ── */
+.nav-dots {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 100;
+}
+.nav-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.12);
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+  padding: 0;
+}
+.nav-dot.active {
+  background: var(--c-cyan);
+  box-shadow: 0 0 6px rgba(8,145,178,0.4);
+  transform: scale(1.4);
+}
+
+/* ═══════════════════════════════════════
+   COVER SLIDE
+   ═══════════════════════════════════════ */
+.slide-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  grid-template-columns: 1fr;
+}
+.cover-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.cover-label::before,
+.cover-label::after {
+  content: '';
+  display: inline-block;
+  width: 60px; height: 2px;
+  background: var(--c-cyan);
+  vertical-align: middle;
+  margin: 0 16px;
+}
+.cover-title {
+  font-size: 5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 32px;
+}
+.cover-bubbles {
+  position: relative;
+  width: 420px; height: 320px;
+  margin: 0 auto 24px;
+}
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  border: 2px solid;
+  background: rgba(255,255,255,0.7);
+  animation: float 6s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.cover-desc {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.cover-terms {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-label);
+  margin-bottom: 16px;
+}
+.cover-legend {
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+.legend-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+
+/* ═══════════════════════════════════════
+   DIAGRAM STYLES
+   ═══════════════════════════════════════ */
+
+/* -- Architecture Slide Override -- */
+.slide-arch {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+}
+.slide-arch .panel-left {
+  align-self: stretch;
+}
+
+/* -- Architecture Diagram (Slide 2) -- */
+.arch-diagram {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+}
+.arch-ctx-bar {
+  height: 36px;
+  border: 1px solid var(--c-cyan);
+  border-radius: 6px;
+  display: flex; align-items: center;
+  padding: 0 12px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  flex-shrink: 0;
+}
+.arch-ctx-label { color: var(--c-cyan); }
+.arch-token-badge {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-muted);
+}
+.arch-token-bar {
+  width: 40px; height: 10px;
+  background: rgba(0,0,0,0.10);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.arch-token-fill {
+  width: 48%; height: 100%;
+  background: linear-gradient(90deg, var(--c-teal), var(--c-cyan));
+  border-radius: 2px;
+}
+.arch-flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+.arch-node {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+.arch-user-box {
+  border: 1px solid var(--text-muted);
+  padding: 12px 20px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.arch-user-box span { display: block; font-weight: 400; font-size: 0.65rem; color: var(--text-muted); }
+/* Agent column: circle + reads + skills vertically */
+.arch-agent-col {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 0;
+}
+.arch-agent-circle {
+  width: 100px; height: 100px;
+  border: 2px solid var(--c-cyan);
+  border-radius: 50%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: rgba(8,145,178,0.08);
+}
+.arch-agent-circle span { font-weight: 400; font-size: 0.6rem; color: var(--c-cyan); opacity: 0.6; }
+.arch-reads-connector {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 0;
+}
+.arch-reads-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--c-orange);
+  margin: 2px 0;
+}
+.arch-reads-dash {
+  width: 2px; height: 16px;
+  background: repeating-linear-gradient(180deg, var(--c-orange) 0, var(--c-orange) 4px, transparent 4px, transparent 8px);
+}
+.arch-tools-box {
+  border: 1px solid var(--c-green);
+  padding: 16px 20px;
+  min-width: 140px;
+}
+.arch-tools-box h4 { color: var(--c-green); font-size: 0.75rem; margin-bottom: 8px; }
+.arch-tools-box li {
+  list-style: none;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  padding: 2px 0;
+}
+.arch-tools-box li::before { content: '› '; color: var(--c-green); }
+.arch-mcp-box {
+  border: 1px dashed var(--c-orange);
+  padding: 14px 18px;
+  text-align: center;
+  min-width: 100px;
+}
+.arch-mcp-box h4 {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--c-orange);
+  margin-bottom: 8px;
+}
+.arch-mcp-box p {
+  font-size: 0.65rem !important;
+  color: var(--text-muted) !important;
+  line-height: 1.6 !important;
+}
+/* Bidirectional arrow pair */
+.arch-arrow-bi {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 6px;
+}
+.arch-arrow {
+  color: var(--c-cyan);
+  font-size: 0.65rem;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 2px;
+}
+.arch-arrow-text {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--text-muted);
+}
+.arch-arrow-line {
+  width: 48px; height: 2px;
+  background: var(--c-cyan);
+  position: relative;
+}
+.arch-arrow-line::after {
+  content: ''; position: absolute; right: -4px; top: -3px;
+  border: 4px solid transparent;
+  border-left: 6px solid var(--c-cyan);
+}
+/* Return arrow (points left) */
+.arch-arrow-return .arch-arrow-line {
+  background: var(--c-green);
+}
+.arch-arrow-return .arch-arrow-line::after {
+  right: auto; left: -4px;
+  border-left: none;
+  border-right: 6px solid var(--c-green);
+}
+.arch-arrow-dash .arch-arrow-line {
+  background: repeating-linear-gradient(90deg, var(--text-muted) 0, var(--text-muted) 4px, transparent 4px, transparent 8px);
+}
+.arch-arrow-dash .arch-arrow-line::after { border-left-color: var(--text-muted); }
+.arch-skills-box {
+  border: 1px dashed var(--c-orange);
+  padding: 10px 16px;
+}
+.arch-skills-box h4 { color: var(--c-orange); font-size: 0.72rem; margin-bottom: 8px; }
+.arch-skill-tags { display: flex; gap: 6px; }
+.arch-skill-tag {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+.arch-quota-bar {
+  display: flex; align-items: center; gap: 10px;
+  flex-shrink: 0;
+}
+.arch-quota-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--c-red);
+  padding: 3px 10px;
+  border: 1px solid var(--c-red);
+  border-radius: 4px;
+}
+.arch-quota-track {
+  flex: 1; height: 8px;
+  background: rgba(0,0,0,0.05);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+}
+.arch-quota-g { width: 40%; background: var(--c-green); }
+.arch-quota-y { width: 20%; background: var(--c-orange); }
+.arch-quota-r { width: 12%; background: var(--c-red); }
+.arch-quota-count {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+/* -- Vertical Flow Diagram (LLM, Tool) -- */
+.vflow {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 0;
+  width: 100%;
+}
+.vflow-node {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 32px;
+  text-align: center;
+  min-width: 200px;
+  background: var(--bg-card);
+}
+.vflow-node h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
+.vflow-node p { font-size: 0.72rem; color: var(--text-muted); }
+.vflow-dash {
+  width: 2px; height: 32px;
+  background: repeating-linear-gradient(180deg, var(--text-label) 0, var(--text-label) 4px, transparent 4px, transparent 8px);
+}
+.vflow-arrow {
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid var(--text-label);
+  margin-bottom: 4px;
+}
+.vflow-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 12px;
+}
+
+/* -- Chat Messages (Prompt slide) -- */
+.chat-flow {
+  display: flex; flex-direction: column;
+  gap: 0; width: 100%;
+  max-width: 320px;
+}
+.chat-dash {
+  width: 2px; height: 24px;
+  background: repeating-linear-gradient(180deg, var(--border) 0, var(--border) 4px, transparent 4px, transparent 8px);
+  margin: 0 auto;
+}
+.chat-msg {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  background: var(--bg-card);
+}
+.chat-role {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.chat-text { font-size: 0.82rem; color: var(--text-muted); }
+.chat-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-label);
+  letter-spacing: 0.12em;
+  text-align: center;
+  margin-top: 12px;
+}
+
+/* -- Reasoning Loop (Agent slide) -- */
+.loop-diagram {
+  position: relative;
+  width: 340px; height: 340px;
+}
+.loop-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 110px; height: 110px;
+  border: 2px solid var(--c-cyan);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  background: rgba(8,145,178,0.08);
+}
+.loop-node {
+  position: absolute;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1.5px solid;
+}
+.loop-node-top { top: 0; left: 50%; transform: translateX(-50%); border-color: var(--c-orange); color: var(--c-orange); }
+.loop-node-right { top: 50%; right: 0; transform: translateY(-50%); border-color: var(--c-purple); color: var(--c-purple); }
+.loop-node-bottom { bottom: 0; left: 50%; transform: translateX(-50%); border-color: var(--c-emerald); color: var(--c-emerald); }
+.loop-node-left { top: 50%; left: 0; transform: translateY(-50%); border-color: var(--c-pink); color: var(--c-pink); }
+.loop-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-label);
+  letter-spacing: 0.1em;
+  text-align: center;
+  position: absolute;
+  bottom: -30px; left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+/* dashed connectors drawn via SVG overlay */
+.loop-svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+}
+
+/* -- Skill Tree -- */
+.skill-tree {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 0;
+  width: 100%;
+}
+.skill-agent-circle {
+  width: 90px; height: 90px;
+  border: 2px solid var(--c-cyan);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.85rem;
+  color: var(--c-cyan);
+  background: rgba(8,145,178,0.08);
+}
+.skill-registry-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 28px;
+  text-align: center;
+  background: var(--bg-card);
+}
+.skill-registry-box h4 {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--c-orange);
+  margin-bottom: 2px;
+}
+.skill-registry-box p { font-size: 0.68rem; color: var(--text-muted); }
+.skill-circles {
+  display: flex; gap: 20px;
+}
+.skill-circle {
+  width: 60px; height: 60px;
+  border: 1.5px solid var(--c-orange);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--c-orange);
+}
+.skill-note-box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 18px;
+  background: var(--bg-card);
+  margin-top: 8px;
+}
+.skill-note-box h4 {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--c-coral);
+  margin-bottom: 4px;
+}
+.skill-note-box p { font-size: 0.68rem; color: var(--text-muted); }
+.skill-note-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-label);
+  text-align: center;
+}
+
+/* -- Timeline (Tool slide) -- */
+.timeline {
+  display: flex; flex-direction: column;
+  align-items: flex-start; gap: 0;
+  padding-left: 40px;
+}
+.timeline-step {
+  display: flex; align-items: center; gap: 20px;
+}
+.timeline-circle {
+  width: 40px; height: 40px;
+  border: 2px solid var(--c-teal);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--c-teal);
+  flex-shrink: 0;
+  background: rgba(13,148,136,0.08);
+}
+.timeline-content h4 { font-size: 0.88rem; font-weight: 600; }
+.timeline-content p { font-size: 0.72rem; color: var(--text-muted); }
+.timeline-line {
+  width: 2px; height: 28px;
+  background: repeating-linear-gradient(180deg, var(--text-label) 0, var(--text-label) 4px, transparent 4px, transparent 8px);
+  margin-left: 19px;
+}
+
+/* -- MCP Hub-Spoke -- */
+.mcp-diagram {
+  position: relative;
+  width: 340px; height: 340px;
+}
+.mcp-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100px; height: 100px;
+  border: 2.5px solid var(--c-teal);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1rem;
+  background: rgba(13,148,136,0.10);
+}
+.mcp-node {
+  position: absolute;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  border: 1.5px solid;
+  background: rgba(255,255,255,0.8);
+}
+.mcp-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-label);
+  letter-spacing: 0.12em;
+  text-align: center;
+  position: absolute;
+  bottom: -28px; left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.mcp-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* -- Token Flow -- */
+.token-diagram {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 0;
+  width: 100%;
+}
+.token-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 28px);
+  grid-template-rows: repeat(3, 28px);
+  gap: 4px;
+}
+.token-cell {
+  border-radius: 4px;
+  background: rgba(8,145,178,0.12);
+  border: 1px solid rgba(8,145,178,0.18);
+}
+.token-cell.dim { opacity: 0.4; }
+.token-grid-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-label);
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+.token-llm-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 32px;
+  text-align: center;
+  background: var(--bg-card);
+}
+.token-llm-box h4 { font-size: 0.9rem; font-weight: 700; }
+.token-llm-box p { font-size: 0.68rem; color: var(--text-muted); }
+.token-out-grid .token-cell {
+  background: rgba(124,58,237,0.12);
+  border-color: rgba(124,58,237,0.18);
+}
+.token-cost-box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 20px;
+  text-align: center;
+  background: var(--bg-card);
+}
+.token-cost-box h4 {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--c-coral);
+  margin-bottom: 2px;
+}
+.token-cost-box p { font-size: 0.68rem; color: var(--text-muted); }
+
+/* -- Token chips (tokenization example) -- */
+.token-chips {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  margin-top: 4px;
+}
+.token-chip {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  border: 1.5px solid;
+  background: transparent;
+}
+
+/* -- Context Window Blocks -- */
+.ctx-blocks {
+  display: flex; flex-direction: column;
+  gap: 0;
+  width: 280px;
+}
+.ctx-block-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--c-pink);
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+  text-align: center;
+}
+.ctx-block {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+}
+.ctx-block.space { min-height: 100px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.ctx-block.output { border-left: 3px solid var(--c-purple); }
+.ctx-block.tools { border-left: 3px solid var(--c-teal); }
+.ctx-block.history { border-left: 3px solid var(--c-blue); }
+.ctx-block.system { border-left: 3px solid var(--c-pink); }
+
+/* -- Context Bar (in slide) -- */
+.ctx-bar-wrapper { margin-top: 8px; }
+.ctx-bar-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--c-pink);
+  margin-bottom: 6px;
+}
+.ctx-bar {
+  display: flex;
+  height: 18px;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.ctx-seg {
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: rgba(255,255,255,0.9);
+}
+.ctx-seg-system { background: var(--c-pink); width: 12%; }
+.ctx-seg-history { background: var(--c-blue); width: 22%; }
+.ctx-seg-output { background: var(--c-orange); width: 18%; }
+.ctx-seg-empty { background: rgba(0,0,0,0.05); flex: 1; color: var(--text-label); }
+.ctx-bar-note {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* -- Quota Gauge -- */
+.gauge-wrapper {
+  position: relative;
+  width: 300px;
+  aspect-ratio: 300 / 200;
+}
+.gauge-svg {
+  width: 100%; height: 100%;
+  display: block;
+}
+.gauge-value {
+  position: absolute;
+  top: 58%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.gauge-percent {
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.gauge-label-text {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-label);
+  letter-spacing: 0.12em;
+}
+
+/* -- Hallucination -- */
+.hallu-diagram {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 16px;
+  width: 100%;
+  max-width: 300px;
+}
+.hallu-ai-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 24px;
+  background: var(--bg-card);
+  width: 100%;
+}
+.hallu-ai-box .chat-role { color: var(--c-coral); }
+.hallu-wrong {
+  font-weight: 700;
+  color: var(--c-red);
+  text-align: center;
+  font-size: 0.9rem;
+}
+.hallu-real-box {
+  border: 1px solid var(--c-teal);
+  border-radius: 10px;
+  padding: 14px 24px;
+  background: rgba(13,148,136,0.06);
+  width: 100%;
+}
+.hallu-real-box h4 {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--c-teal);
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+.hallu-real-box p { font-size: 0.85rem; color: var(--text-body); }
+.hallu-note {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-label);
+  letter-spacing: 0.1em;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .slide { grid-template-columns: 1fr; padding: 24px 28px; gap: 20px 0; }
+  .slide-title { font-size: 2.5rem; }
+  .cover-title { font-size: 3rem; }
+  .panel-right { min-height: 300px; }
+}
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- ════════════════ SLIDE 0: COVER ════════════════ -->
+  <div class="slide slide-cover active" data-index="0">
+    <div class="cover-label">NEURAL CARTOGRAPHY</div>
+    <div class="cover-title">AI Agent<br>Glossary</div>
+    <div class="cover-bubbles">
+      <div class="bubble" style="width:44px;height:44px;top:12px;left:140px;border-color:var(--c-cyan);color:var(--c-cyan);animation-delay:0s">Prompt</div>
+      <div class="bubble" style="width:40px;height:40px;top:24px;left:230px;border-color:var(--c-blue);color:var(--c-blue);animation-delay:0.4s">LLM</div>
+      <div class="bubble" style="width:42px;height:42px;top:70px;left:80px;border-color:var(--c-green);color:var(--c-green);animation-delay:0.8s">Tool</div>
+      <div class="bubble" style="width:38px;height:38px;top:82px;left:160px;border-color:var(--c-purple);color:var(--c-purple);animation-delay:1.2s">RAG</div>
+      <div class="bubble" style="width:42px;height:42px;top:100px;left:240px;border-color:var(--c-teal);color:var(--c-teal);animation-delay:0.6s">MCP</div>
+      <div class="bubble" style="width:48px;height:48px;top:110px;left:310px;border-color:var(--c-cyan);color:var(--c-cyan);animation-delay:1s">Agent</div>
+      <div class="bubble" style="width:38px;height:38px;top:160px;left:60px;border-color:var(--c-orange);color:var(--c-orange);animation-delay:0.3s">Skill</div>
+      <div class="bubble" style="width:40px;height:40px;top:190px;left:150px;border-color:var(--c-yellow);color:var(--c-yellow);animation-delay:0.9s">Temp.</div>
+      <div class="bubble" style="width:44px;height:44px;top:200px;left:310px;border-color:var(--c-red);color:var(--c-red);animation-delay:1.4s">Hallu.</div>
+      <div class="bubble" style="width:42px;height:42px;top:240px;left:90px;border-color:var(--c-magenta);color:var(--c-magenta);animation-delay:0.5s">Token</div>
+      <div class="bubble" style="width:40px;height:40px;top:260px;left:180px;border-color:var(--c-purple);color:var(--c-purple);animation-delay:1.1s">Context</div>
+      <div class="bubble" style="width:40px;height:40px;top:250px;left:260px;border-color:var(--c-coral);color:var(--c-coral);animation-delay:0.7s">Quota</div>
+    </div>
+    <div class="cover-desc">Tổng hợp thuật ngữ cơ bản về hệ thống AI Agent</div>
+    <div class="cover-terms">14 thuật ngữ · Agent · LLM · Prompt · Skill · Tool · Token · Context · Quota · MCP · RAG</div>
+    <div class="cover-legend">
+      <span class="legend-item"><span class="legend-dot" style="background:var(--c-green)"></span>Agent</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--c-blue)"></span>LLM</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--c-orange)"></span>Skill</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--c-green)"></span>Tool</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--c-magenta)"></span>Token</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--c-coral)"></span>Quota</span>
+    </div>
+    <span class="page-num"></span>
+  </div>
+
+  <!-- ════════════════ SLIDE 1: ARCHITECTURE ════════════════ -->
+  <div class="slide slide-arch" data-index="1">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-cyan)">01 — KIẾN TRÚC TỔNG QUAN</div>
+      <div class="slide-line" style="background:var(--c-cyan)"></div>
+      <div class="slide-title">Tổng quan kiến trúc</div>
+      <div class="slide-subtitle">Cách các thành phần phối hợp hoạt động</div>
+    </div>
+    <div class="panel-left" style="grid-column:1/-1;align-self:stretch">
+      <div class="arch-diagram">
+        <!-- Context Window bar -->
+        <div class="arch-ctx-bar">
+          <span class="arch-ctx-label">CONTEXT WINDOW</span>
+          <span class="arch-token-badge">TOKEN <span class="arch-token-bar"><span class="arch-token-fill"></span></span> 48%</span>
+        </div>
+        <!-- Main flow: USER ↔ AGENT ↔ TOOLS ↔ MCP -->
+        <div class="arch-flow">
+          <div class="arch-node">
+            <div class="arch-user-box">USER<span>Prompt / Response</span></div>
+          </div>
+          <div class="arch-arrow-bi">
+            <div class="arch-arrow"><span class="arch-arrow-text">prompt</span><div class="arch-arrow-line"></div></div>
+            <div class="arch-arrow arch-arrow-return"><span class="arch-arrow-text">response</span><div class="arch-arrow-line"></div></div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-agent-col">
+              <div class="arch-agent-circle">AGENT<span>LLM Core</span></div>
+              <div class="arch-reads-connector">
+                <div class="arch-reads-dash"></div>
+                <div class="arch-reads-label">reads</div>
+                <div class="arch-reads-dash"></div>
+              </div>
+              <div class="arch-skills-box">
+                <h4>SKILLS</h4>
+                <div class="arch-skill-tags">
+                  <span class="arch-skill-tag">pm</span>
+                  <span class="arch-skill-tag">arch</span>
+                  <span class="arch-skill-tag">dev</span>
+                  <span class="arch-skill-tag">review</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="arch-arrow-bi">
+            <div class="arch-arrow"><span class="arch-arrow-text">calls</span><div class="arch-arrow-line"></div></div>
+            <div class="arch-arrow arch-arrow-return"><span class="arch-arrow-text">results</span><div class="arch-arrow-line"></div></div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-tools-box">
+              <h4>TOOLS</h4>
+              <ul>
+                <li>web_search</li>
+                <li>bash_tool</li>
+                <li>create_file</li>
+                <li>drive_search</li>
+              </ul>
+            </div>
+          </div>
+          <div class="arch-arrow arch-arrow-dash"><div class="arch-arrow-line"></div></div>
+          <div class="arch-node">
+            <div class="arch-mcp-box">
+              <h4>MCP / EXT</h4>
+              <p>Web / API<br>Slack<br>Drive<br>Database<br>Email</p>
+            </div>
+          </div>
+        </div>
+        <!-- Quota bar -->
+        <div class="arch-quota-bar">
+          <span class="arch-quota-label">QUOTA</span>
+          <div class="arch-quota-track">
+            <div class="arch-quota-g"></div>
+            <div class="arch-quota-y"></div>
+            <div class="arch-quota-r"></div>
+          </div>
+          <span class="arch-quota-count">Messages: 28/50</span>
+        </div>
+      </div>
+    </div>
+    <span class="page-num">02 — 12</span>
+  </div>
+
+  <!-- ════════════════ SLIDE 2: LLM ════════════════ -->
+  <div class="slide" data-index="2">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-blue)">02 — LLM</div>
+      <div class="slide-line" style="background:var(--c-blue)"></div>
+      <div class="slide-title">LLM</div>
+    </div>
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-label">ĐỊNH NGHĨA</div>
+        <p>Large Language Model — mô hình ngôn ngữ lớn, được huấn luyện trên lượng dữ liệu khổng lồ. LLM là "bộ não" của Agent, xử lý ngôn ngữ, suy luận và tạo nội dung.</p>
+      </div>
+      <div class="card list-card">
+        <div class="card-label">VÍ DỤ LLM</div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-cyan)">Claude</span><span class="list-item-desc">Anthropic</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-green)">GPT-4o</span><span class="list-item-desc">OpenAI</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-blue)">Gemini</span><span class="list-item-desc">Google DeepMind</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-orange)">Llama</span><span class="list-item-desc">Meta (open-source)</span></div>
+      </div>
+    </div>
+    <div class="panel-right">
+      <div class="vflow">
+        <div class="vflow-node"><h4>Training Data</h4><p>Sách, web, code...</p></div>
+        <div class="vflow-dash"></div><div class="vflow-arrow"></div>
+        <div class="vflow-node"><h4>Neural Network</h4><p>Tỷ tham số / weights</p></div>
+        <div class="vflow-dash"></div><div class="vflow-arrow"></div>
+        <div class="vflow-node"><h4>Inference</h4><p>Xử lý prompt → output</p></div>
+        <div class="vflow-dash"></div><div class="vflow-arrow"></div>
+        <div class="vflow-node"><h4>Agent Layer</h4><p>Tool use, planning</p></div>
+        <div class="vflow-label">LLM ARCHITECTURE LAYERS</div>
+      </div>
+    </div>
+    <span class="page-num">03 — 12</span>
+  </div>
+
+  <!-- ════════════════ SLIDE 3: PROMPT ════════════════ -->
+  <div class="slide" data-index="3">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-yellow)">03 — PROMPT & SYSTEM PROMPT</div>
+      <div class="slide-line" style="background:var(--c-yellow)"></div>
+      <div class="slide-title">Prompt</div>
+    </div>
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-label">ĐỊNH NGHĨA</div>
+        <p>Đoạn văn bản (text) mà người dùng gửi cho AI để yêu cầu thực hiện. System Prompt là hướng dẫn "ngầm" định hình tính cách & hành vi của AI trước khi nhận câu hỏi.</p>
+      </div>
+      <div class="card list-card">
+        <div class="card-label">CÁC LOẠI PROMPT</div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-pink)">System Prompt</span><span class="list-item-desc">Cấu hình hành vi AI (ẩn)</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-cyan)">User Prompt</span><span class="list-item-desc">Câu hỏi / yêu cầu người dùng</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-green)">Assistant</span><span class="list-item-desc">Phản hồi của AI</span></div>
+      </div>
+    </div>
+    <div class="panel-right">
+      <div class="chat-flow">
+        <div class="chat-msg"><div class="chat-role" style="color:var(--c-orange)">system</div><div class="chat-text">Bạn là trợ lý AI hữu ích...</div></div>
+        <div class="chat-dash"></div>
+        <div class="chat-msg"><div class="chat-role" style="color:var(--c-cyan)">user</div><div class="chat-text">Giải thích quantum computing</div></div>
+        <div class="chat-dash"></div>
+        <div class="chat-msg"><div class="chat-role" style="color:var(--c-green)">assistant</div><div class="chat-text">Quantum computing là...</div></div>
+        <div class="chat-dash"></div>
+        <div class="chat-msg"><div class="chat-role" style="color:var(--c-cyan)">user</div><div class="chat-text">Cho ví dụ cụ thể hơn</div></div>
+        <div class="chat-label">CONVERSATION STRUCTURE</div>
+      </div>
+    </div>
+    <span class="page-num">04 — 12</span>
+  </div>
+
+  <!-- ════════════════ SLIDE 4: AGENT ════════════════ -->
+  <div class="slide" data-index="4">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-cyan)">04 — AGENT</div>
+      <div class="slide-line" style="background:var(--c-cyan)"></div>
+      <div class="slide-title">Agent</div>
+    </div>
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-label">ĐỊNH NGHĨA</div>
+        <p>Một hệ thống AI tự chủ, có khả năng nhận diện mục tiêu, lập kế hoạch, sử dụng công cụ và ra quyết định để hoàn thành nhiệm vụ phức tạp — với mức can thiệp tối thiểu.</p>
+      </div>
+      <div class="card list-card">
+        <div class="card-label">ĐẶC ĐIỂM CHÍNH</div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-red)">Tự chủ</span><span class="list-item-desc">Autonomous decision-making</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-orange)">Lặp lại</span><span class="list-item-desc">Iterative reasoning loop</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-green)">Dùng công cụ</span><span class="list-item-desc">Tool-augmented capabilities</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-cyan)">Hướng mục tiêu</span><span class="list-item-desc">Goal-oriented behavior</span></div>
+      </div>
+    </div>
+    <div class="panel-right">
+      <div class="loop-diagram">
+        <svg class="loop-svg" viewBox="0 0 340 340" fill="none">
+          <circle cx="170" cy="170" r="130" stroke="rgba(0,0,0,0.08)" stroke-width="1" stroke-dasharray="6 4" fill="none"/>
+        </svg>
+        <div class="loop-node loop-node-top">Nhận thức</div>
+        <div class="loop-node loop-node-right">Kế hoạch</div>
+        <div class="loop-node loop-node-bottom">Hành động</div>
+        <div class="loop-node loop-node-left">Quan sát</div>
+        <div class="loop-center">AGENT</div>
+        <div class="loop-label">AGENT REASONING LOOP</div>
+      </div>
+    </div>
+    <span class="page-num">05 — 12</span>
+  </div>
+
+  <!-- ════════════════ SLIDE 5: SKILL ════════════════ -->
+  <div class="slide" data-index="5">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-orange)">05 — SKILL</div>
+      <div class="slide-line" style="background:var(--c-orange)"></div>
+      <div class="slide-title">Skill</div>
+    </div>
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-label">ĐỊNH NGHĨA</div>
+        <p>Một khả năng chuyên biệt được đóng gói sẵn, cho phép Agent thực hiện một loại tác vụ cụ thể. Skill = kiến thức + quy trình.</p>
+      </div>
+      <div class="card list-card">
+        <div class="card-label">VÍ DỤ SKILL</div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-cyan)">pm-skill</span><span class="list-item-desc">Tạo & validate PRD sản phẩm</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-green)">architect-skill</span><span class="list-item-desc">Thiết kế kiến trúc hệ thống</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-blue)">developer-skill</span><span class="list-item-desc">Implement story theo spec</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-orange)">scrum-skill</span><span class="list-item-desc">Quản lý sprint & tạo story</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-pink)">review-skill</span><span class="list-item-desc">Review code tự động</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-purple)">help-skill</span><span class="list-item-desc">Hướng dẫn bước tiếp theo</span></div>
+      </div>
+    </div>
+    <div class="panel-right">
+      <div class="skill-tree">
+        <div class="skill-agent-circle">AGENT</div>
+        <div class="vflow-dash"></div><div class="vflow-arrow"></div>
+        <div class="skill-registry-box">
+          <h4>SKILL REGISTRY</h4>
+          <p>Kho chứa tất cả Skill khả dụng</p>
+        </div>
+        <div class="vflow-dash"></div><div class="vflow-arrow"></div>
+        <div class="skill-circles">
+          <div class="skill-circle">Skill A</div>
+          <div class="skill-circle">Skill B</div>
+          <div class="skill-circle">Skill C</div>
+        </div>
+        <div class="skill-note-label" style="margin-top:4px">Mỗi Skill chứa SKILL.md hướng dẫn</div>
+        <div style="height:12px"></div>
+        <div class="skill-note-box">
+          <h4>SKILL ≠ TOOL</h4>
+          <p>Skill = bộ hướng dẫn chuyên sâu<br>Tool = hàm/API Agent gọi trực tiếp</p>
+        </div>
+      </div>
+    </div>
+    <span class="page-num">06 — 12</span>
+  </div>
+
+  <!-- ════════════════ SLIDE 6: TOOL ════════════════ -->
+  <div class="slide" data-index="6">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-green)">06 — TOOL</div>
+      <div class="slide-line" style="background:var(--c-green)"></div>
+      <div class="slide-title">Tool</div>
+    </div>
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-label">ĐỊNH NGHĨA</div>
+        <p>Một hàm hoặc API bên ngoài mà Agent có thể gọi để tương tác với thế giới thực: tìm kiếm web, đọc file, gửi email, truy vấn DB...</p>
+      </div>
+      <div class="card list-card">
+        <div class="card-label">PHÂN LOẠI</div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-green)">Retrieval</span><span class="list-item-desc">web_search, drive_search</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-orange)">Action</span><span class="list-item-desc">send_email, create_file</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-blue)">Compute</span><span class="list-item-desc">bash_tool, code_exec</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-red)">External</span><span class="list-item-desc">MCP servers, API calls</span></div>
+      </div>
+    </div>
+    <div class="panel-right">
+      <div class="timeline">
+        <div class="timeline-step"><div class="timeline-circle">1</div><div class="timeline-content"><h4>User Request</h4><p>Người dùng gửi yêu cầu</p></div></div>
+        <div class="timeline-line"></div>
+        <div class="timeline-step"><div class="timeline-circle">2</div><div class="timeline-content"><h4>Agent Decides</h4><p>Agent chọn Tool phù hợp</p></div></div>
+        <div class="timeline-line"></div>
+        <div class="timeline-step"><div class="timeline-circle">3</div><div class="timeline-content"><h4>Tool Call</h4><p>Gọi hàm với tham số</p></div></div>
+        <div class="timeline-line"></div>
+        <div class="timeline-step"><div class="timeline-circle">4</div><div class="timeline-content"><h4>Execution</h4><p>Tool thực thi, trả kết quả</p></div></div>
+        <div class="timeline-line"></div>
+        <div class="timeline-step"><div class="timeline-circle">5</div><div class="timeline-content"><h4>Response</h4><p>Agent tổng hợp & phản hồi</p></div></div>
+      </div>
+    </div>
+    <span class="page-num">07 — 12</span>
+  </div>
+
+  <!-- ════════════════ SLIDE 7: MCP ════════════════ -->
+  <div class="slide" data-index="7">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-teal)">07 — MCP</div>
+      <div class="slide-line" style="background:var(--c-teal)"></div>
+      <div class="slide-title">MCP</div>
+    </div>
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-label">ĐỊNH NGHĨA</div>
+        <p>Model Context Protocol — chuẩn giao tiếp mở cho phép AI kết nối với dịch vụ bên ngoài (Slack, Drive, GitHub...) qua một giao diện thống nhất, thay vì tích hợp riêng lẻ.</p>
+      </div>
+      <div class="card list-card">
+        <div class="card-label">ƯU ĐIỂM</div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-green)">Chuẩn hoá</span><span class="list-item-desc">Một giao thức cho mọi dịch vụ</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-cyan)">Mở rộng dễ</span><span class="list-item-desc">Cộng đồng đóng góp MCP server</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-orange)">An toàn</span><span class="list-item-desc">Kiểm soát quyền truy cập</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-pink)">Plug & Play</span><span class="list-item-desc">Kết nối không cần viết code</span></div>
+      </div>
+    </div>
+    <div class="panel-right">
+      <div class="mcp-diagram">
+        <svg class="mcp-svg" viewBox="0 0 340 340" fill="none">
+          <!-- dashed lines from center to nodes -->
+          <line x1="170" y1="170" x2="170" y2="32" stroke="rgba(0,0,0,0.10)" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="170" y1="170" x2="56" y2="102" stroke="rgba(0,0,0,0.10)" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="170" y1="170" x2="284" y2="102" stroke="rgba(0,0,0,0.10)" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="170" y1="170" x2="56" y2="248" stroke="rgba(0,0,0,0.10)" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="170" y1="170" x2="284" y2="248" stroke="rgba(0,0,0,0.10)" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="170" y1="170" x2="170" y2="308" stroke="rgba(0,0,0,0.10)" stroke-width="1" stroke-dasharray="4 4"/>
+        </svg>
+        <div class="mcp-center">MCP</div>
+        <!-- Top: Drive -->
+        <div class="mcp-node" style="top:0;left:50%;transform:translateX(-50%);border-color:var(--c-purple);color:var(--c-purple)">Drive</div>
+        <!-- Top-left: GitHub -->
+        <div class="mcp-node" style="top:70px;left:24px;border-color:var(--c-purple);color:var(--c-purple)">GitHub</div>
+        <!-- Top-right: Slack -->
+        <div class="mcp-node" style="top:70px;right:24px;border-color:var(--c-orange);color:var(--c-orange)">Slack</div>
+        <!-- Bottom-left: Email -->
+        <div class="mcp-node" style="bottom:60px;left:24px;border-color:var(--c-pink);color:var(--c-pink)">Email</div>
+        <!-- Bottom-right: DB -->
+        <div class="mcp-node" style="bottom:60px;right:24px;border-color:var(--c-blue);color:var(--c-blue)">DB</div>
+        <!-- Bottom: Jira -->
+        <div class="mcp-node" style="bottom:0;left:50%;transform:translateX(-50%);border-color:var(--c-teal);color:var(--c-teal)">Jira</div>
+        <div class="mcp-label">MCP SERVER ECOSYSTEM</div>
+      </div>
+    </div>
+    <span class="page-num">08 — 12</span>
+  </div>
+
+  <!-- ════════════════ SLIDE 8: TOKEN ════════════════ -->
+  <div class="slide" data-index="8">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-magenta)">08 — TOKEN</div>
+      <div class="slide-line" style="background:var(--c-magenta)"></div>
+      <div class="slide-title">Token</div>
+    </div>
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-label">ĐỊNH NGHĨA</div>
+        <p>Đơn vị nhỏ nhất mà mô hình AI xử lý. Một token xấp xỉ 3/4 từ tiếng Anh hoặc 1-2 ký tự Việt.</p>
+        <p style="margin-top:12px">Token được dùng cho cả input (prompt) lẫn output (response).</p>
+      </div>
+      <div class="card">
+        <div class="card-label">VÍ DỤ TOKENIZATION</div>
+        <div class="token-chips">
+          <span class="token-chip" style="border-color:var(--c-cyan);color:var(--c-cyan)">Xin</span>
+          <span class="token-chip" style="border-color:var(--c-teal);color:var(--c-teal)">chào</span>
+          <span class="token-chip" style="border-color:var(--c-orange);color:var(--c-orange)">bạn</span>
+          <span class="token-chip" style="border-color:var(--text-muted);color:var(--text-muted)">,</span>
+          <span class="token-chip" style="border-color:var(--c-purple);color:var(--c-purple)">tôi</span>
+          <span class="token-chip" style="border-color:var(--text-label);color:var(--text-label)">là</span>
+          <span class="token-chip" style="border-color:var(--c-red);color:var(--c-red)">Claude</span>
+        </div>
+      </div>
+    </div>
+    <div class="panel-right">
+      <div class="token-diagram">
+        <div class="token-grid-label">INPUT TOKENS</div>
+        <div class="token-grid">
+          <div class="token-cell"></div><div class="token-cell"></div><div class="token-cell dim"></div><div class="token-cell dim"></div><div class="token-cell dim"></div><div class="token-cell dim"></div>
+          <div class="token-cell"></div><div class="token-cell"></div><div class="token-cell"></div><div class="token-cell dim"></div><div class="token-cell dim"></div><div class="token-cell"></div>
+          <div class="token-cell"></div><div class="token-cell"></div><div class="token-cell dim"></div><div class="token-cell"></div><div class="token-cell"></div><div class="token-cell"></div>
+        </div>
+        <div style="height:8px"></div>
+        <div class="vflow-arrow" style="border-top-color:var(--c-cyan)"></div>
+        <div class="token-llm-box"><h4>LLM</h4><p>Xử lý từng token tuần tự</p></div>
+        <div class="vflow-arrow" style="border-top-color:var(--c-purple);margin-top:8px"></div>
+        <div class="token-grid-label" style="margin-top:4px">OUTPUT TOKENS</div>
+        <div class="token-grid token-out-grid">
+          <div class="token-cell"></div><div class="token-cell dim"></div><div class="token-cell dim"></div><div class="token-cell dim"></div><div class="token-cell dim"></div><div class="token-cell dim"></div>
+          <div class="token-cell"></div><div class="token-cell"></div><div class="token-cell dim"></div><div class="token-cell dim"></div><div class="token-cell dim"></div><div class="token-cell dim"></div>
+          <div class="token-cell dim"></div><div class="token-cell dim"></div><div class="token-cell dim"></div><div class="token-cell dim"></div><div class="token-cell dim"></div><div class="token-cell dim"></div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="token-cost-box"><h4>CHI PHÍ</h4><p>Input rẻ hơn · Output đắt hơn</p></div>
+      </div>
+    </div>
+    <span class="page-num">09 — 12</span>
+  </div>
+
+  <!-- ════════════════ SLIDE 9: CONTEXT WINDOW ════════════════ -->
+  <div class="slide" data-index="9">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-pink)">09 — CONTEXT WINDOW</div>
+      <div class="slide-line" style="background:var(--c-pink)"></div>
+      <div class="slide-title">Context Window</div>
+    </div>
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-label">ĐỊNH NGHĨA</div>
+        <p>Lượng thông tin tối đa (tính bằng token) mà LLM có thể "nhìn thấy" trong một lần xử lý. Gồm system prompt, lịch sử, câu hỏi & output.</p>
+      </div>
+      <div class="ctx-bar-wrapper">
+        <div class="ctx-bar-label">CONTEXT BAR (200K tokens)</div>
+        <div class="ctx-bar">
+          <div class="ctx-seg ctx-seg-system">System</div>
+          <div class="ctx-seg ctx-seg-history">History</div>
+          <div class="ctx-seg ctx-seg-output">Output</div>
+          <div class="ctx-seg ctx-seg-empty">Trống</div>
+        </div>
+        <div class="ctx-bar-note">≈ 500 trang sách · Càng dài → càng hết chỗ</div>
+      </div>
+    </div>
+    <div class="panel-right">
+      <div class="ctx-blocks">
+        <div class="ctx-block-label">CONTEXT WINDOW</div>
+        <div class="ctx-block space">Available Space</div>
+        <div class="ctx-block output" style="color:var(--c-purple)">Output</div>
+        <div class="ctx-block tools" style="color:var(--c-teal)">Tool Results</div>
+        <div class="ctx-block history" style="color:var(--c-blue)">Conversation History</div>
+        <div class="ctx-block system" style="color:var(--c-pink)">System Prompt</div>
+      </div>
+    </div>
+    <span class="page-num">10 — 12</span>
+  </div>
+
+  <!-- ════════════════ SLIDE 10: HALLUCINATION ════════════════ -->
+  <div class="slide" data-index="10">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-coral)">10 — HALLUCINATION</div>
+      <div class="slide-line" style="background:var(--c-coral)"></div>
+      <div class="slide-title">Hallucination</div>
+    </div>
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-label">ĐỊNH NGHĨA</div>
+        <p>Hiện tượng AI tạo ra thông tin có vẻ hợp lý nhưng hoàn toàn sai hoặc bịa đặt. AI không "biết" mình sai — nó chỉ dự đoán token tiếp theo có xác suất cao nhất.</p>
+      </div>
+      <div class="card list-card">
+        <div class="card-label">CÁCH GIẢM THIỂU</div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-green)">Cung cấp ngữ cảnh</span><span class="list-item-desc">Thêm tài liệu tham khảo (RAG)</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-cyan)">Yêu cầu trích nguồn</span><span class="list-item-desc">Bắt AI dẫn source cụ thể</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-red)">Hạ Temperature</span><span class="list-item-desc">Giảm mức "sáng tạo" của AI</span></div>
+      </div>
+    </div>
+    <div class="panel-right">
+      <div class="hallu-diagram">
+        <div class="hallu-ai-box">
+          <div class="chat-role" style="color:var(--c-coral)">AI OUTPUT</div>
+          <div class="chat-text">"Hà Nội được thành lập<br>&nbsp;năm 1842 bởi vua Lý..."</div>
+        </div>
+        <div class="hallu-wrong">SAI — Nhưng nghe rất tự tin!</div>
+        <div class="hallu-real-box">
+          <h4>THỰC TẾ</h4>
+          <p>Thăng Long (Hà Nội) được<br>thành lập năm 1010 — Lý Thái Tổ</p>
+        </div>
+        <div class="hallu-note">AI KHÔNG BIẾT MÌNH SAI</div>
+      </div>
+    </div>
+    <span class="page-num">11 — 12</span>
+  </div>
+
+  <!-- ════════════════ SLIDE 11: QUOTA ════════════════ -->
+  <div class="slide" data-index="11">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-red)">11 — QUOTA</div>
+      <div class="slide-line" style="background:var(--c-red)"></div>
+      <div class="slide-title">Quota</div>
+    </div>
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-label">ĐỊNH NGHĨA</div>
+        <p>Giới hạn sử dụng tài nguyên được phân bổ cho mỗi user/org trong một khoảng thời gian nhất định.</p>
+      </div>
+      <div class="card list-card">
+        <div class="card-label">LOẠI QUOTA</div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-red)">Messages/day</span><span class="list-item-desc">Số tin nhắn mỗi ngày</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-orange)">Tokens/min</span><span class="list-item-desc">Token xử lý mỗi phút</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-pink)">Requests/min</span><span class="list-item-desc">Số yêu cầu API mỗi phút</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-coral)">Tokens/day</span><span class="list-item-desc">Tổng token mỗi ngày</span></div>
+      </div>
+    </div>
+    <div class="panel-right">
+      <div class="gauge-wrapper">
+        <!-- Gauge: center=(150,170), radius=110, semicircle from 180° to 0° -->
+        <svg class="gauge-svg" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet">
+          <!-- Background arc -->
+          <path d="M 40,170 A 110,110 0 0,1 260,170" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="14" stroke-linecap="round"/>
+          <!-- Green 0-50%: 180° to 90° -->
+          <path d="M 40,170 A 110,110 0 0,1 150,60" fill="none" stroke="var(--c-teal)" stroke-width="14" stroke-linecap="round"/>
+          <!-- Orange 50-75%: 90° to 45° => (150+110*cos45, 170-110*sin45) = (227.8, 92.2) -->
+          <path d="M 150,60 A 110,110 0 0,1 227.8,92.2" fill="none" stroke="var(--c-orange)" stroke-width="14" stroke-linecap="round"/>
+          <!-- Red 75-100%: 45° to 0° -->
+          <path d="M 227.8,92.2 A 110,110 0 0,1 260,170" fill="none" stroke="var(--c-red)" stroke-width="14" stroke-linecap="round"/>
+          <!-- Needle: 72% → angle = 180-72*1.8 = 50.4° from right
+               endpoint: 150+85*cos(50.4°), 170-85*sin(50.4°) = 204.2, 104.5 -->
+          <line x1="150" y1="170" x2="204" y2="104" stroke="#1a202c" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="150" cy="170" r="5" fill="#1a202c"/>
+          <!-- Tick labels -->
+          <text x="20" y="188" fill="rgba(0,0,0,0.35)" font-size="10" font-family="JetBrains Mono, monospace">0%</text>
+          <text x="46" y="118" fill="rgba(0,0,0,0.35)" font-size="10" font-family="JetBrains Mono, monospace">25%</text>
+          <text x="138" y="42" fill="rgba(0,0,0,0.35)" font-size="10" font-family="JetBrains Mono, monospace">50%</text>
+          <text x="236" y="118" fill="rgba(0,0,0,0.35)" font-size="10" font-family="JetBrains Mono, monospace">75%</text>
+          <text x="254" y="188" fill="rgba(0,0,0,0.35)" font-size="10" font-family="JetBrains Mono, monospace">100%</text>
+        </svg>
+        <div class="gauge-value">
+          <div class="gauge-percent">72%</div>
+          <div class="gauge-label-text">QUOTA USED</div>
+        </div>
+      </div>
+    </div>
+    <span class="page-num">12 — 12</span>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- Navigation dots -->
+<nav class="nav-dots" aria-label="Slide navigation">
+  <button class="nav-dot active" data-slide="0" aria-label="Cover"></button>
+  <button class="nav-dot" data-slide="1" aria-label="Architecture"></button>
+  <button class="nav-dot" data-slide="2" aria-label="LLM"></button>
+  <button class="nav-dot" data-slide="3" aria-label="Prompt"></button>
+  <button class="nav-dot" data-slide="4" aria-label="Agent"></button>
+  <button class="nav-dot" data-slide="5" aria-label="Skill"></button>
+  <button class="nav-dot" data-slide="6" aria-label="Tool"></button>
+  <button class="nav-dot" data-slide="7" aria-label="MCP"></button>
+  <button class="nav-dot" data-slide="8" aria-label="Token"></button>
+  <button class="nav-dot" data-slide="9" aria-label="Context"></button>
+  <button class="nav-dot" data-slide="10" aria-label="Hallucination"></button>
+  <button class="nav-dot" data-slide="11" aria-label="Quota"></button>
+</nav>
+
+<script>
+/* ── Slide Navigation ── */
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.nav-dot');
+let current = 0;
+
+function goTo(n) {
+  if (n < 0 || n >= slides.length || n === current) return;
+  slides[current].classList.remove('active');
+  dots[current].classList.remove('active');
+  current = n;
+  slides[current].classList.add('active');
+  dots[current].classList.add('active');
+}
+
+/* Keyboard navigation */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+    e.preventDefault();
+    goTo(current + 1);
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    goTo(current - 1);
+  }
+  if (e.key === 'Home') goTo(0);
+  if (e.key === 'End') goTo(slides.length - 1);
+});
+
+/* Dot click navigation */
+dots.forEach(dot => {
+  dot.addEventListener('click', () => goTo(parseInt(dot.dataset.slide)));
+});
+
+/* Touch swipe */
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', (e) => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) {
+    dx < 0 ? goTo(current + 1) : goTo(current - 1);
+  }
+});
+
+/* Click to advance (left half = back, right half = forward) */
+document.querySelector('.deck').addEventListener('click', (e) => {
+  if (e.target.closest('.nav-dots')) return;
+  e.clientX > window.innerWidth / 2 ? goTo(current + 1) : goTo(current - 1);
+});
+</script>
+</body>
+</html>
