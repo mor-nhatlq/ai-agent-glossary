@@ -888,6 +888,72 @@ body {
   letter-spacing: 0.12em;
 }
 
+/* -- Mindset Slide -- */
+.mindset-diagram {
+  display: flex; flex-direction: column;
+  gap: 0; width: 100%;
+  max-width: 400px;
+}
+.mindset-row {
+  display: grid;
+  grid-template-columns: 1fr 32px 1fr;
+  align-items: center;
+  gap: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.mindset-row:last-child { border-bottom: none; }
+.mindset-col {
+  font-size: 0.82rem;
+  color: var(--text-body);
+  line-height: 1.4;
+}
+.mindset-col.human { text-align: right; padding-right: 12px; }
+.mindset-col.ai { text-align: left; padding-left: 12px; }
+.mindset-arrow-icon {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: center;
+}
+.mindset-arrow-r { color: var(--c-cyan); }
+.mindset-arrow-l { color: var(--c-green); }
+.mindset-header {
+  display: grid;
+  grid-template-columns: 1fr 32px 1fr;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 4px;
+}
+.mindset-header span {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.mindset-header .human { text-align: right; padding-right: 12px; color: var(--c-blue); }
+.mindset-header .ai { text-align: left; padding-left: 12px; color: var(--c-cyan); }
+.mindset-tagline {
+  text-align: center;
+  margin-top: 20px;
+  padding: 14px 20px;
+  border: 2px solid var(--c-cyan);
+  border-radius: 10px;
+  background: rgba(8,145,178,0.06);
+}
+.mindset-tagline p {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.mindset-tagline span {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 4px;
+}
+
 /* -- Hallucination -- */
 .hallu-diagram {
   display: flex; flex-direction: column;
@@ -1053,13 +1119,71 @@ body {
         </div>
       </div>
     </div>
-    <span class="page-num">02 — 12</span>
+    <span class="page-num">02 — 14</span>
   </div>
 
-  <!-- ════════════════ SLIDE 2: LLM ════════════════ -->
+  <!-- ════════════════ SLIDE 2: MINDSET ════════════════ -->
   <div class="slide" data-index="2">
     <div class="slide-header">
-      <div class="slide-num" style="color:var(--c-blue)">02 — LLM</div>
+      <div class="slide-num" style="color:var(--c-blue)">02 — MỤC ĐÍCH</div>
+      <div class="slide-line" style="background:var(--c-blue)"></div>
+      <div class="slide-title">Mindset mới</div>
+      <div class="slide-subtitle">Cách tiếp cận công việc trong thời đại AI Agent</div>
+    </div>
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-label">THAY ĐỔI TƯ DUY</div>
+        <p>AI hiện tại đã có thể tự động hoá đa phần quy trình làm việc. Thay vì tập trung vào <strong>cách làm</strong>, hãy tập trung vào <strong>điều mình muốn</strong>.</p>
+        <p style="margin-top:12px">Nói rõ yêu cầu, định hình kết quả — để AI lo phần còn lại.</p>
+      </div>
+      <div class="card list-card">
+        <div class="card-label">NGUYÊN TẮC</div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-cyan)">Rõ ràng</span><span class="list-item-desc">Mô tả chính xác mong muốn</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-green)">Đầu ra trước</span><span class="list-item-desc">Hình dung kết quả rồi mới bắt đầu</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-orange)">Tin tưởng</span><span class="list-item-desc">Để AI xử lý quy trình</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-purple)">Giám sát</span><span class="list-item-desc">Review & can thiệp khi cần</span></div>
+      </div>
+    </div>
+    <div class="panel-right">
+      <div class="mindset-diagram">
+        <div class="mindset-header">
+          <span class="human">CON NGƯỜI</span>
+          <span></span>
+          <span class="ai">AI AGENT</span>
+        </div>
+        <div class="mindset-row">
+          <div class="mindset-col human">Định nghĩa yêu cầu</div>
+          <div class="mindset-arrow-icon mindset-arrow-r">→</div>
+          <div class="mindset-col ai">Phân tích & lập kế hoạch</div>
+        </div>
+        <div class="mindset-row">
+          <div class="mindset-col human">Mô tả đầu ra mong muốn</div>
+          <div class="mindset-arrow-icon mindset-arrow-r">→</div>
+          <div class="mindset-col ai">Thực hiện từng bước</div>
+        </div>
+        <div class="mindset-row">
+          <div class="mindset-col human">Review kết quả</div>
+          <div class="mindset-arrow-icon mindset-arrow-l">←</div>
+          <div class="mindset-col ai">Trả kết quả</div>
+        </div>
+        <div class="mindset-row">
+          <div class="mindset-col human">Can thiệp khi cần</div>
+          <div class="mindset-arrow-icon mindset-arrow-r">→</div>
+          <div class="mindset-col ai">Điều chỉnh & hoàn thiện</div>
+        </div>
+        <div class="mindset-tagline">
+          <p>Nói rõ WHAT — để AI lo HOW</p>
+          <span>Define the outcome, not the process</span>
+        </div>
+      </div>
+    </div>
+    <span class="page-num">03 — 14</span>
+  </div>
+
+  <!-- ════════════════ SLIDE 3: LLM ════════════════ -->
+  <div class="slide" data-index="3">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-blue)">03 — LLM</div>
       <div class="slide-line" style="background:var(--c-blue)"></div>
       <div class="slide-title">LLM</div>
     </div>
@@ -1088,13 +1212,13 @@ body {
         <div class="vflow-label">LLM ARCHITECTURE LAYERS</div>
       </div>
     </div>
-    <span class="page-num">03 — 12</span>
+    <span class="page-num">04 — 14</span>
   </div>
 
-  <!-- ════════════════ SLIDE 3: PROMPT ════════════════ -->
-  <div class="slide" data-index="3">
+  <!-- ════════════════ SLIDE 4: PROMPT ════════════════ -->
+  <div class="slide" data-index="4">
     <div class="slide-header">
-      <div class="slide-num" style="color:var(--c-yellow)">03 — PROMPT & SYSTEM PROMPT</div>
+      <div class="slide-num" style="color:var(--c-yellow)">04 — PROMPT & SYSTEM PROMPT</div>
       <div class="slide-line" style="background:var(--c-yellow)"></div>
       <div class="slide-title">Prompt</div>
     </div>
@@ -1122,13 +1246,13 @@ body {
         <div class="chat-label">CONVERSATION STRUCTURE</div>
       </div>
     </div>
-    <span class="page-num">04 — 12</span>
+    <span class="page-num">05 — 14</span>
   </div>
 
-  <!-- ════════════════ SLIDE 4: AGENT ════════════════ -->
-  <div class="slide" data-index="4">
+  <!-- ════════════════ SLIDE 5: AGENT ════════════════ -->
+  <div class="slide" data-index="5">
     <div class="slide-header">
-      <div class="slide-num" style="color:var(--c-cyan)">04 — AGENT</div>
+      <div class="slide-num" style="color:var(--c-cyan)">05 — AGENT</div>
       <div class="slide-line" style="background:var(--c-cyan)"></div>
       <div class="slide-title">Agent</div>
     </div>
@@ -1158,13 +1282,13 @@ body {
         <div class="loop-label">AGENT REASONING LOOP</div>
       </div>
     </div>
-    <span class="page-num">05 — 12</span>
+    <span class="page-num">06 — 14</span>
   </div>
 
-  <!-- ════════════════ SLIDE 5: SKILL ════════════════ -->
-  <div class="slide" data-index="5">
+  <!-- ════════════════ SLIDE 6: SKILL ════════════════ -->
+  <div class="slide" data-index="6">
     <div class="slide-header">
-      <div class="slide-num" style="color:var(--c-orange)">05 — SKILL</div>
+      <div class="slide-num" style="color:var(--c-orange)">06 — SKILL</div>
       <div class="slide-line" style="background:var(--c-orange)"></div>
       <div class="slide-title">Skill</div>
     </div>
@@ -1205,13 +1329,13 @@ body {
         </div>
       </div>
     </div>
-    <span class="page-num">06 — 12</span>
+    <span class="page-num">07 — 14</span>
   </div>
 
-  <!-- ════════════════ SLIDE 6: TOOL ════════════════ -->
-  <div class="slide" data-index="6">
+  <!-- ════════════════ SLIDE 7: TOOL ════════════════ -->
+  <div class="slide" data-index="7">
     <div class="slide-header">
-      <div class="slide-num" style="color:var(--c-green)">06 — TOOL</div>
+      <div class="slide-num" style="color:var(--c-green)">07 — TOOL</div>
       <div class="slide-line" style="background:var(--c-green)"></div>
       <div class="slide-title">Tool</div>
     </div>
@@ -1241,13 +1365,13 @@ body {
         <div class="timeline-step"><div class="timeline-circle">5</div><div class="timeline-content"><h4>Response</h4><p>Agent tổng hợp & phản hồi</p></div></div>
       </div>
     </div>
-    <span class="page-num">07 — 12</span>
+    <span class="page-num">08 — 14</span>
   </div>
 
-  <!-- ════════════════ SLIDE 7: MCP ════════════════ -->
-  <div class="slide" data-index="7">
+  <!-- ════════════════ SLIDE 8: MCP ════════════════ -->
+  <div class="slide" data-index="8">
     <div class="slide-header">
-      <div class="slide-num" style="color:var(--c-teal)">07 — MCP</div>
+      <div class="slide-num" style="color:var(--c-teal)">08 — MCP</div>
       <div class="slide-line" style="background:var(--c-teal)"></div>
       <div class="slide-title">MCP</div>
     </div>
@@ -1291,13 +1415,70 @@ body {
         <div class="mcp-label">MCP SERVER ECOSYSTEM</div>
       </div>
     </div>
-    <span class="page-num">08 — 12</span>
+    <span class="page-num">09 — 14</span>
   </div>
 
-  <!-- ════════════════ SLIDE 8: TOKEN ════════════════ -->
-  <div class="slide" data-index="8">
+  <!-- ════════════════ SLIDE 9: HOOK ════════════════ -->
+  <div class="slide" data-index="9">
     <div class="slide-header">
-      <div class="slide-num" style="color:var(--c-magenta)">08 — TOKEN</div>
+      <div class="slide-num" style="color:var(--c-emerald)">09 — HOOK</div>
+      <div class="slide-line" style="background:var(--c-emerald)"></div>
+      <div class="slide-title">Hook</div>
+      <div class="slide-subtitle">Dặn 1 lần — Claude tự nhớ mãi</div>
+    </div>
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-label">ĐỊNH NGHĨA</div>
+        <p>Quy tắc dặn sẵn cho Claude. Kiểu <em>"mỗi khi mày sắp làm X → nhớ tự chạy việc Y trước/sau"</em>. Claude tự nhớ, không cần bạn nhắc lại.</p>
+      </div>
+      <div class="card list-card">
+        <div class="card-label">VÍ DỤ THỰC TẾ</div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-red)">File .env</span><span class="list-item-desc">Chặn Claude đọc mật khẩu</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-purple)">Sau khi sửa code</span><span class="list-item-desc">Tự format lại đẹp</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-green)">Mở dự án mới</span><span class="list-item-desc">Tự nạp quy tắc dự án</span></div>
+        <div class="list-item"><span class="list-item-name" style="color:var(--c-cyan)">Trả lời xong</span><span class="list-item-desc">Ping Slack báo bạn</span></div>
+      </div>
+    </div>
+    <div class="panel-right">
+      <div class="timeline">
+        <div class="timeline-step">
+          <div class="timeline-circle" style="border-color:var(--c-green);color:var(--c-green);background:rgba(22,163,74,0.08)">1</div>
+          <div class="timeline-content"><h4>Mở Claude</h4><p>Tự nạp ghi chú dự án</p></div>
+        </div>
+        <div class="timeline-line"></div>
+        <div class="timeline-step">
+          <div class="timeline-circle" style="border-color:var(--c-blue);color:var(--c-blue);background:rgba(37,99,235,0.08)">2</div>
+          <div class="timeline-content"><h4>Bạn gõ câu hỏi</h4><p>Lọc / chỉnh câu hỏi</p></div>
+        </div>
+        <div class="timeline-line"></div>
+        <div class="timeline-step">
+          <div class="timeline-circle" style="border-color:var(--c-orange);color:var(--c-orange);background:rgba(217,119,6,0.08)">3</div>
+          <div class="timeline-content"><h4>Claude sắp đụng file <span style="display:inline-block;padding:1px 8px;margin-left:6px;border:1px solid var(--c-red);color:var(--c-red);font-family:var(--font-mono);font-size:0.62rem;border-radius:10px;background:rgba(220,38,38,0.08);letter-spacing:0.08em">CHẶN</span></h4><p>Kiểm tra & chặn việc nguy hiểm</p></div>
+        </div>
+        <div class="timeline-line"></div>
+        <div class="timeline-step">
+          <div class="timeline-circle" style="border-color:var(--text-muted);color:var(--text-muted);background:rgba(0,0,0,0.04)">4</div>
+          <div class="timeline-content"><h4 style="color:var(--text-muted)">Claude làm việc</h4><p>(hook đứng ngoài quan sát)</p></div>
+        </div>
+        <div class="timeline-line"></div>
+        <div class="timeline-step">
+          <div class="timeline-circle" style="border-color:var(--c-purple);color:var(--c-purple);background:rgba(124,58,237,0.08)">5</div>
+          <div class="timeline-content"><h4>Làm xong</h4><p>Tự dọn code, ghi log</p></div>
+        </div>
+        <div class="timeline-line"></div>
+        <div class="timeline-step">
+          <div class="timeline-circle" style="border-color:var(--c-coral);color:var(--c-coral);background:rgba(225,29,72,0.08)">6</div>
+          <div class="timeline-content"><h4>Tắt Claude</h4><p>Lưu nhật ký phiên</p></div>
+        </div>
+      </div>
+    </div>
+    <span class="page-num">10 — 14</span>
+  </div>
+
+  <!-- ════════════════ SLIDE 10: TOKEN ════════════════ -->
+  <div class="slide" data-index="10">
+    <div class="slide-header">
+      <div class="slide-num" style="color:var(--c-magenta)">10 — TOKEN</div>
       <div class="slide-line" style="background:var(--c-magenta)"></div>
       <div class="slide-title">Token</div>
     </div>
@@ -1342,13 +1523,13 @@ body {
         <div class="token-cost-box"><h4>CHI PHÍ</h4><p>Input rẻ hơn · Output đắt hơn</p></div>
       </div>
     </div>
-    <span class="page-num">09 — 12</span>
+    <span class="page-num">11 — 14</span>
   </div>
 
-  <!-- ════════════════ SLIDE 9: CONTEXT WINDOW ════════════════ -->
-  <div class="slide" data-index="9">
+  <!-- ════════════════ SLIDE 11: CONTEXT WINDOW ════════════════ -->
+  <div class="slide" data-index="11">
     <div class="slide-header">
-      <div class="slide-num" style="color:var(--c-pink)">09 — CONTEXT WINDOW</div>
+      <div class="slide-num" style="color:var(--c-pink)">11 — CONTEXT WINDOW</div>
       <div class="slide-line" style="background:var(--c-pink)"></div>
       <div class="slide-title">Context Window</div>
     </div>
@@ -1378,13 +1559,13 @@ body {
         <div class="ctx-block system" style="color:var(--c-pink)">System Prompt</div>
       </div>
     </div>
-    <span class="page-num">10 — 12</span>
+    <span class="page-num">12 — 14</span>
   </div>
 
-  <!-- ════════════════ SLIDE 10: HALLUCINATION ════════════════ -->
-  <div class="slide" data-index="10">
+  <!-- ════════════════ SLIDE 12: HALLUCINATION ════════════════ -->
+  <div class="slide" data-index="12">
     <div class="slide-header">
-      <div class="slide-num" style="color:var(--c-coral)">10 — HALLUCINATION</div>
+      <div class="slide-num" style="color:var(--c-coral)">12 — HALLUCINATION</div>
       <div class="slide-line" style="background:var(--c-coral)"></div>
       <div class="slide-title">Hallucination</div>
     </div>
@@ -1414,13 +1595,13 @@ body {
         <div class="hallu-note">AI KHÔNG BIẾT MÌNH SAI</div>
       </div>
     </div>
-    <span class="page-num">11 — 12</span>
+    <span class="page-num">13 — 14</span>
   </div>
 
-  <!-- ════════════════ SLIDE 11: QUOTA ════════════════ -->
-  <div class="slide" data-index="11">
+  <!-- ════════════════ SLIDE 13: QUOTA ════════════════ -->
+  <div class="slide" data-index="13">
     <div class="slide-header">
-      <div class="slide-num" style="color:var(--c-red)">11 — QUOTA</div>
+      <div class="slide-num" style="color:var(--c-red)">13 — QUOTA</div>
       <div class="slide-line" style="background:var(--c-red)"></div>
       <div class="slide-title">Quota</div>
     </div>
@@ -1466,7 +1647,7 @@ body {
         </div>
       </div>
     </div>
-    <span class="page-num">12 — 12</span>
+    <span class="page-num">14 — 14</span>
   </div>
 
 </div><!-- /deck -->
@@ -1475,16 +1656,18 @@ body {
 <nav class="nav-dots" aria-label="Slide navigation">
   <button class="nav-dot active" data-slide="0" aria-label="Cover"></button>
   <button class="nav-dot" data-slide="1" aria-label="Architecture"></button>
-  <button class="nav-dot" data-slide="2" aria-label="LLM"></button>
-  <button class="nav-dot" data-slide="3" aria-label="Prompt"></button>
-  <button class="nav-dot" data-slide="4" aria-label="Agent"></button>
-  <button class="nav-dot" data-slide="5" aria-label="Skill"></button>
-  <button class="nav-dot" data-slide="6" aria-label="Tool"></button>
-  <button class="nav-dot" data-slide="7" aria-label="MCP"></button>
-  <button class="nav-dot" data-slide="8" aria-label="Token"></button>
-  <button class="nav-dot" data-slide="9" aria-label="Context"></button>
-  <button class="nav-dot" data-slide="10" aria-label="Hallucination"></button>
-  <button class="nav-dot" data-slide="11" aria-label="Quota"></button>
+  <button class="nav-dot" data-slide="2" aria-label="Mindset"></button>
+  <button class="nav-dot" data-slide="3" aria-label="LLM"></button>
+  <button class="nav-dot" data-slide="4" aria-label="Prompt"></button>
+  <button class="nav-dot" data-slide="5" aria-label="Agent"></button>
+  <button class="nav-dot" data-slide="6" aria-label="Skill"></button>
+  <button class="nav-dot" data-slide="7" aria-label="Tool"></button>
+  <button class="nav-dot" data-slide="8" aria-label="MCP"></button>
+  <button class="nav-dot" data-slide="9" aria-label="Hook"></button>
+  <button class="nav-dot" data-slide="10" aria-label="Token"></button>
+  <button class="nav-dot" data-slide="11" aria-label="Context"></button>
+  <button class="nav-dot" data-slide="12" aria-label="Hallucination"></button>
+  <button class="nav-dot" data-slide="13" aria-label="Quota"></button>
 </nav>
 
 <script>
